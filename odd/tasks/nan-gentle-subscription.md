@@ -43,11 +43,16 @@ T4 (S1,S2,S3,S6): `data/subscriptions.json`: plans `nan-gentle-deepseek` (monthl
 the currency in README, never invent a USD conversion. — commit: `feat(data): nan gentle plans`
 T5 (S4): `docs/spec.md` §5.1 row for the NaN Gentle plan (Spanish); README mention. — commit:
 `docs: nan gentle subscription`
+T1-T3 done: commit d75b38a (migration 011 + config + tests; pnpm check 1077/1077).
+T4-T5 done: commit 828e566 (plans, spec §5.1 row, README rule note).
 T6 (S4,S7): Register in the user's `~/.config/one-more-token/subscriptions.json` (outside the
 repo; needs explicit consent for that write): `{ "id": "nan-gentle-deepseek", "planId":
 "nan-gentle-deepseek", "match": [{ "provider": "nan", "model": "deepseek-v4-flash" }] }` and the
-glm5.3-flash counterpart. Then re-ingest/serve and confirm both panels appear in quota status. —
+glm5.3-flash counterpart. Then serve and confirm both panels appear in quota status. —
 no commit (user file)
+L7: Price decision: `data/` plans keep `monthlyPriceUsd: null` because the field is USD and the
+user's plan costs 20 EUR/month; no invented conversion is committed. The user's config registers
+the subscriptions with provider `nan` matched by model.
 
 ## Log
 

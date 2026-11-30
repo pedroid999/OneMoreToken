@@ -1,0 +1,28 @@
+{
+  "title": "OMT full redesign",
+  "brief": "Full design and system-design renovation of the One More Token dashboard: cooler, functional, AI-first developer aesthetic, state-of-the-art consumption charts. Three structurally different directions over the synced Kanagawa token system (wave dark default).",
+  "feature": null,
+  "artboards": [
+    {
+      "file": "01-command-deck.html",
+      "title": "Command deck",
+      "tradeoff": "Densest scan: hero strip + windows table + keyboard glid paths; fewer storytelling flourishes, all data stays visible",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-bento-analytics.html",
+      "title": "Bento analytics",
+      "tradeoff": "Chart-first storytelling with weighted cards, heatmap and AI narrative card; strongest visual pull, more vertical scan than a dense deck",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "03-focus-mode.html",
+      "title": "Focus mode",
+      "tradeoff": "One question answered first (runway) with everything else tiered below; clearest for the decisions, hides detail until drilled",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

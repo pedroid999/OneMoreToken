@@ -62,15 +62,66 @@
       "title": "No sessions in this period",
       "body": "Ingest your local agent sessions for the first time, or select another period to see existing activity.",
       "command": "pnpm omt ingest"
+    }
+  },
+  "bento": {
+    "burn": {
+      "title": "Burn rate",
+      "current": "This period",
+      "prior": "Previous period",
+      "perHour": "{{tokens}} tok/h mean burn",
+      "idle": "No active usage in this period",
+      "chartLabel": "Token burn rate over the period, current versus previous"
+    },
+    "delta": {
+      "faster_one": "{{formatted}} faster burn",
+      "faster_other": "{{formatted}} faster burn",
+      "slower_one": "{{formatted}} slower burn",
+      "slower_other": "{{formatted}} slower burn",
+      "vsPrior": "than the previous period",
+      "noPrior": "No comparable previous period; the dashed baseline needs usage in that range"
     },
     "quota": {
-      "title": "Quota status",
+      "title": "Quota runway",
       "open": "Open Burn rate",
-      "noWindow": "No open window",
+      "unknown": "Unknown: no calibrated limit yet",
       "missing": "No subscriptions configured yet: Burn rate explains how to set them up.",
       "empty": "Your subscriptions file lists no subscriptions.",
       "invalid": "The subscriptions file is invalid: Burn rate explains how to fix it.",
-      "error": "Quota status unavailable. Check the local API, then retry."
+      "error": "Quota runway unavailable. Check the local API, then retry."
+    },
+    "models": {
+      "title": "Top models · computed cost",
+      "chartLabel": "Models ranked by computed cost; a model with no known cost draws no bar",
+      "unknownModel": "Unknown model",
+      "unpriced_one": "{{formatted}} model has no computed cost yet and draws no bar",
+      "unpriced_other": "{{formatted}} models have no computed cost yet and draw no bars",
+      "empty": "No model usage in this period",
+      "error": "Top models unavailable. Check the local API and the period, then retry."
+    },
+    "agents": {
+      "title": "Sessions per day · by agent",
+      "chartLabel": "Sessions per day for each agent",
+      "unnamed_one": "{{formatted}} session has no recorded agent",
+      "unnamed_other": "{{formatted}} sessions have no recorded agent",
+      "empty": "No sessions to chart in this period",
+      "error": "Sessions per day unavailable. Check the local API and the period, then retry."
+    },
+    "heat": {
+      "title": "Activity · day × hour",
+      "chartLabel": "Tokens by UTC day and hour of day over the last four weeks",
+      "range": "Last 28 UTC days, ending {{date}}",
+      "empty": "No usage in the last 28 days",
+      "error": "Activity heatmap unavailable. Check the local API and the period, then retry."
+    },
+    "insight": {
+      "title": "Period insight (computed locally)",
+      "paceFaster_one": "Burn pace is {{formatted}} above the previous period — plan headroom accordingly.",
+      "paceFaster_other": "Burn pace is {{formatted}} above the previous period — plan headroom accordingly.",
+      "paceSlower_one": "Burn pace is {{formatted}} below the previous period.",
+      "paceSlower_other": "Burn pace is {{formatted}} below the previous period.",
+      "limitProjection": "At the current pace a quota limit would be reached around {{formatted}}.",
+      "quiet": "Usage is steady; no threshold is close at the current pace."
     }
   },
   "burnRate": {

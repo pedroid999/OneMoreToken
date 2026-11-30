@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMT — 01 Command deck</title>
+<style>
+  :root {
+    --bg:#1F1F28; --surface:#2A2A37; --raised:#363646; --selection:#223249;
+    --border:#54546D; --border-strong:#938AA9; --fg:#DCD7BA; --fg-muted:#A69FB8;
+    --accent:#86A2DA; --success:#98BB6C; --warning:#FF9E3B; --danger:#FF777B; --info:#7FB4CA;
+    --c1:#7E9CD8; --c2:#98BB6C; --c3:#E6C384; --c4:#D27E99; --c5:#FFA066; --c6:#957FB8; --c7:#7AA89F; --c8:#E46876; --c9:#7FB4CA; --c10:#C0A36E;
+    --u:4px; --s1:calc(var(--u)*1); --s2:calc(var(--u)*2); --s3:calc(var(--u)*3); --s4:calc(var(--u)*4);
+    --s5:calc(var(--u)*6); --s6:calc(var(--u)*8); --s7:calc(var(--u)*12);
+    --r-sm:2px; --r-md:4px; --bw:1px; --bfx:2px;
+    --mono:"FiraCode Nerd Font","Fira Code","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --df:100ms; --db:160ms; --ease:cubic-bezier(0.2,0,0,1);
+  }
+  *{box-sizing:border-box;margin:0}
+  html{color-scheme:dark}
+  body{width:1440px;min-height:900px;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:.875rem;line-height:1.5}
+  a{color:var(--accent)}
+  :focus-visible{outline:var(--bfx) solid var(--accent);outline-offset:var(--s1);border-radius:var(--r-sm)}
+  .app{display:grid;grid-template-columns:11rem 1fr;min-height:900px}
+  /* ── rail ── */
+  .rail{border-right:1px solid var(--border);background:var(--surface);padding:var(--s4) var(--s3);display:flex;flex-direction:column;gap:var(--s1)}
+  .brand{display:flex;align-items:center;gap:var(--s2);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);padding:var(--s2) var(--s1)}
+  .brand b{color:var(--accent)}
+  .nav{display:flex;gap:var(--s2);align-items:center;padding:var(--s1) var(--s2);border-radius:var(--r-sm);color:var(--fg-muted);text-decoration:none;font-size:.8125rem;transition:background var(--df) var(--ease),color var(--df) var(--ease)}
+  .nav:hover{background:var(--raised);color:var(--fg)}
+  .nav[aria-current=page]{background:var(--selection);color:var(--fg)}
+  .nav kbd{margin-left:auto;border:1px solid var(--border);border-bottom-width:2px;border-radius:var(--r-sm);font-size:.625rem;padding:0 var(--s1);color:var(--fg-muted);background:var(--bg)}
+  .rail .end{margin-top:auto;border-top:1px solid var(--border);padding-top:var(--s3);font-size:.75rem;color:var(--fg-muted);display:flex;flex-direction:column;gap:var(--s1)}
+  /* ── deck ── */
+  main{padding:var(--s5) var(--s5) var(--s6);display:flex;flex-direction:column;gap:var(--s4)}
+  .top{display:flex;align-items:center;gap:var(--s4)}
+  h1{font-family:var(--sans);font-size:1.25rem;font-weight:500}
+  .crumb{font-size:.75rem;color:var(--fg-muted)}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;height:1.875rem;margin-left:auto}
+  .seg button{background:transparent;border:none;color:var(--fg-muted);padding:0 var(--s3);font:.8125rem var(--mono);cursor:pointer;transition:background var(--df) var(--ease)}
+  .seg button:hover{background:var(--raised)}
+  .seg .on{background:var(--selection);color:var(--fg)}
+  .cmd{display:flex;align-items:center;gap:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm);height:1.875rem;padding:0 var(--s2);color:var(--fg-muted);font-size:.8125rem;min-width:16rem}
+  .cmd kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:var(--r-sm);font-size:.625rem;padding:0 var(--s1);background:var(--surface)}
+  /* hero strip */
+  .hero{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
+  .cell{padding:var(--s4);border-left:1px solid var(--border);min-width:0}
+  .cell:first-child{border-left:none}
+  .k{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--fg-muted)}
+  .v{font-size:1.75rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:var(--s1)}
+  .v small{font-size:1rem;font-weight:400;color:var(--fg-muted)}
+  .delta{font-size:.8125rem;display:inline-flex;align-items:center;gap:var(--s1);margin-top:var(--s1)}
+  .up{color:var(--danger)} .down{color:var(--success)}
+  .delta .muted{color:var(--fg-muted)}
+  .spark{margin-top:var(--s2);display:block}
+  .runway{display:flex;flex-direction:column;justify-content:center}
+  .bar{height:8px;background:var(--raised);border-radius:var(--r-sm);overflow:hidden;margin-top:var(--s2)}
+  .bar>i{display:block;height:100%;border-radius:var(--r-sm);transition:width var(--db) var(--ease)}
+  .legendline{display:flex;gap:var(--s3);margin-top:var(--s3);font-size:.75rem;color:var(--fg-muted);flex-wrap:wrap}
+  .legendline .chip{display:inline-flex;gap:var(--s1);align-items:center}
+  .dot{width:8px;height:8px;border-radius:var(--r-sm)}
+  /* body grid */
+  .deck{display:grid;grid-template-columns:1fr 22rem;gap:var(--s4);align-items:start}
+  .panel{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
+  .panel>header{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);border-bottom:1px solid var(--border)}
+  .panel h2{font-family:var(--sans);font-size:1rem;font-weight:500}
+  .panel header .aux{margin-left:auto;font-size:.75rem;color:var(--fg-muted);display:flex;gap:var(--s2);align-items:center}
+  .panel header .aux button{background:none;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--fg-muted);height:1.5rem;padding:0 var(--s2);font:.75rem var(--mono);cursor:pointer}
+  .panel header .aux button:hover{color:var(--fg);border-color:var(--border-strong)}
+  .pad{padding:var(--s4)}
+  cross{display:none}
+  .xhair{stroke:var(--border-strong);stroke-width:1;stroke-dasharray:2 3}
+  .axis-lbl{font-size:10px;fill:var(--fg-muted);font-family:var(--mono)}
+  /* windows table */
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-muted);text-align:left;padding:var(--s2) var(--s4);border-bottom:1px solid var(--border)}
+  td{padding:var(--s2) var(--s4);border-top:1px solid var(--color-border,#54546D);border-top-color:color-mix(in srgb,var(--border) 45%,transparent);font-size:.8125rem}
+  tr:hover td{background:var(--raised)}
+  td.num{text-align:right}
+  .mini{width:14ch}
+  /* digest */
+  .digest{border:1px solid var(--border);border-left:3px solid var(--info);border-radius:var(--r-md);background:var(--surface);padding:var(--s3) var(--s4);display:flex;gap:var(--s3);align-items:flex-start}
+  .digest .tag{font-size:.75rem;color:var(--info);white-space:nowrap;padding-top:2px}
+  .digest p{font-size:.8125rem;color:var(--fg)}
+  .digest .actions{margin-left:auto;display:flex;gap:var(--s2)}
+  .digest button{background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--accent);height:1.5rem;padding:0 var(--s2);font:.75rem var(--mono);cursor:pointer}
+  .digest button:hover{border-color:var(--accent)}
+  footer.status{margin-top:auto;border-top:1px solid var(--border);height:1.75rem;display:flex;align-items:center;gap:var(--s4);padding:0 var(--s5);font-size:.75rem;color:var(--fg-muted)}
+  .status .dot{margin-right:var(--s1)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Primary">
+    <div class="brand">⌘ One<b>·</b>More<b>·</b>Token</div>
+    <a class="nav" href="#" aria-current="page">Overview <kbd>g o</kbd></a>
+    <a class="nav" href="#">Quota windows <kbd>g q</kbd></a>
+    <a class="nav" href="#">Sessions <kbd>g s</kbd></a>
+    <a class="nav" href="#">Agents &amp; models <kbd>g a</kbd></a>
+    <a class="nav" href="#">Profiles <kbd>g p</kbd></a>
+    <a class="nav" href="#">Saved views <kbd>g v</kbd></a>
+    <a class="nav" href="#">Settings <kbd>g ,</kbd></a>
+    <div class="end">
+      <span class="legendline" style="margin:0"><span class="chip"><span class="dot" style="background:var(--success)"></span> ingest ok · 2m ago</span></span>
+      <span>wave · zoom 100%</span>
+    </div>
+  </nav>
+
+  <main>
+    <div class="top">
+      <div>
+        <h1>Overview</h1>
+        <div class="crumb">Last 7 days · 3 agents · 6 sessions ingested today</div>
+      </div>
+      <div class="cmd" role="search" tabindex="0">▸ jump to session, agent or model… <kbd>⌘K</kbd></div>
+      <div class="seg" role="tablist" aria-label="Range">
+        <button role="tab">Day</button><button role="tab" aria-selected="true">Window</button><button role="tab">Week</button><button role="tab">Month</button>
+      </div>
+    </div>
+
+    <!-- hero strip -->
+    <section class="hero" aria-label="Key metrics">
+      <div class="cell">
+        <div class="k">Token burn rate — current window</div>
+        <div class="v">48.2K <small>tok/h</small></div>
+        <div class="delta"><span class="up">▲ 21%</span> <span class="muted">vs prior window</span></div>
+        <svg class="spark" width="420" height="44" viewBox="0 0 420 44" role="img" aria-label="Burn rate trend, rising">
+          <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7E9CD8" stop-opacity=".35"/><stop offset="1" stop-color="#7E9CD8" stop-opacity="0"/>
+          </linearGradient></defs>
+          <path d="M0,36 L35,33 L70,35 L105,28 L140,30 L175,24 L210,26 L245,18 L280,22 L315,14 L350,12 L385,9 L420,6 L420,44 L0,44 Z" fill="url(#hg)"/>
+          <path d="M0,36 L35,33 L70,35 L105,28 L140,30 L175,24 L210,26 L245,18 L280,22 L315,14 L350,12 L385,9 L420,6" fill="none" stroke="#7E9CD8" stroke-width="2"/>
+          <circle cx="420" cy="6" r="3" fill="#86A2DA" stroke="#1F1F28" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="cell runway">
+        <div class="k">Window 5h — remaining</div>
+        <div class="v">1:52<small>h</small></div>
+        <div class="bar" role="img" aria-label="66% of the 5h window used"><i style="width:66%;background:var(--c3)"></i></div>
+        <div class="delta"><span style="color:var(--c3)">● 66% used</span> <span class="muted">of 5h window</span></div>
+      </div>
+      <div class="cell runway">
+        <div class="k">Spend today</div>
+        <div class="v">$14.87</div>
+        <div class="bar" role="img" aria-label="37% of daily budget"><i style="width:37%;background:var(--c2)"></i></div>
+        <div class="delta"><span style="color:var(--success)">▼ 8%</span> <span class="muted">vs yesterday · $8.3 left</span></div>
+      </div>
+      <div class="cell runway">
+        <div class="k">Fastest quota to hit</div>
+        <div class="v" style="color:var(--warning)">Opus · 40m</div>
+        <div class="bar" role="img" aria-label="81% of Opus quota used"><i style="width:81%;background:var(--c8)"></i></div>
+        <div class="delta"><span class="muted">81% of plan quota · resets 18:00</span></div>
+      </div>
+    </section>
+
+    <!-- deck -->
+    <div class="deck">
+      <section class="panel" aria-label="Consumption over time">
+        <header>
+          <h2>Consumption by model</h2>
+          <div class="aux">
+            <button type="button">Costs</button><button type="button" class="tokbtn">Tokens</button>
+            <span>per 15m · last 5h</span>
+          </div>
+        </header>
+        <div class="pad">
+          <svg viewBox="0 0 860 300" width="100%" role="img" aria-label="Stacked area chart of tokens per model over the last five hours">
+            <defs>
+              <linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E9CD8" stop-opacity=".5"/><stop offset="1" stop-color="#7E9CD8" stop-opacity=".08"/></linearGradient>
+              <linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#98BB6C" stop-opacity=".45"/><stop offset="1" stop-color="#98BB6C" stop-opacity=".05"/></linearGradient>
+              <linearGradient id="a3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6C384" stop-opacity=".4"/><stop offset="1" stop-color="#E6C384" stop-opacity=".04"/></linearGradient>
+            </defs>
+            <!-- grid -->
+            <g stroke="#54546D" stroke-opacity=".4">
+              <line x1="0" y1="60" x2="860" y2="60"/><line x1="0" y1="120" x2="860" y2="120"/>
+              <line x1="0" y1="180" x2="860" y2="180"/><line x1="0" y1="240" x2="860" y2="240"/>
+            </g>
+            <g class="axis-lbl" fill="#A69FB8">
+              <text x="4" y="56">80K</text><text x="4" y="116">60K</text><text x="4" y="176">40K</text><text x="4" y="236">20K</text><text x="4" y="292">0</text>
+            </g>
+            <!-- stacked areas -->
+            <path d="M40,244 L110,238 L180,232 L250,220 L320,196 L390,170 L460,150 L530,128 L600,136 L670,110 L740,96 L810,80 L860,70 L860,300 L40,300 Z" fill="url(#a2)"/>
+            <path d="M40,208 L110,206 L180,196 L250,180 L320,160 L390,130 L460,110 L530,86 L600,96 L670,70 L740,58 L810,44 L860,36 L860,300 L40,300 Z" fill="url(#a1)" fill-opacity=".6"/>
+            <path d="M40,262 L110,258 L180,256 L250,248 L320,236 L390,224 L460,214 L530,204 L600,208 L670,190 L740,182 L810,170 L860,164 L860,300 L40,300 Z" fill="url(#a3)" fill-opacity=".7"/>
+            <path d="M40,208 L110,206 L180,196 L250,180 L320,160 L390,130 L460,110 L530,86 L600,96 L670,70 L740,58 L810,44 L860,36" fill="none" stroke="#7E9CD8" stroke-width="2"/>
+            <path d="M40,244 L110,238 L180,232 L250,220 L320,196 L390,170 L460,150 L530,128 L600,136 L670,110 L740,96 L810,80 L860,70" fill="none" stroke="#98BB6C" stroke-width="2"/>
+            <path d="M40,262 L110,258 L180,256 L250,248 L320,236 L390,224 L460,214 L530,204 L600,208 L670,190 L740,182 L810,170 L860,164" fill="none" stroke="#E6C384" stroke-width="2"/>
+            <!-- crosshair -->
+            <line class="xhair" x1="620" y1="20" x2="620" y2="280"/>
+            <circle cx="620" cy="82" r="3.5" fill="#7E9CD8" stroke="#1F1F28" stroke-width="2"/>
+            <circle cx="620" cy="134" r="3.5" fill="#98BB6C" stroke="#1F1F28" stroke-width="2"/>
+            <circle cx="620" cy="202" r="3.5" fill="#E6C384" stroke="#1F1F28" stroke-width="2"/>
+            <!-- tooltip -->
+            <g>
+              <rect x="636" y="52" width="196" height="86" rx="4" fill="#363646" stroke="#54546D"/>
+              <text x="648" y="70" fill="#DCD7BA" font-size="12" font-family="var(--mono)">15:30 – 15:45</text>
+              <text x="648" y="88" fill="#7E9CD8" font-size="11">● Claude Opus 4.1 · 21.4K</text>
+              <text x="648" y="104" fill="#98BB6C" font-size="11">● Sonnet 4.5 · 12.8K</text>
+              <text x="648" y="120" fill="#E6C384" font-size="11">● GLM-4.7 · 4.1K</text>
+            </g>
+            <g class="axis-lbl" fill="#A69FB8">
+              <text x="40" y="296">11:00</text><text x="220" y="296">12:00</text><text x="400" y="296">13:00</text><text x="580" y="296">14:00</text><text x="760" y="296">15:00</text>
+            </g>
+          </svg>
+          <div class="legendline">
+            <span class="chip"><span class="dot" style="background:var(--c1)"></span> Claude Opus 4.1</span>
+            <span class="chip"><span class="dot" style="background:var(--c2)"></span> Claude Sonnet 4.5</span>
+            <span class="chip"><span class="dot" style="background:var(--c3)"></span> GLM-4.7 (opencode)</span>
+            <span class="chip" style="margin-left:auto"><span class="dot" style="background:var(--c4)"></span> gpt-5.2 (pi) · <span class="dot" style="background:var(--c6)"></span> haiku background</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Quota windows">
+        <header><h2>Windows</h2><span class="aux">resets in</span></header>
+        <table>
+          <thead><tr><th>Agent · model</th><th class="num">Used</th><th style="width:9rem">Runway</th><th class="num">Resets</th></tr></thead>
+          <tbody>
+            <tr><td>Claude Opus 4.1</td><td class="num" style="color:var(--warning)">81%</td><td><div class="mini bar" aria-label="81% used"><i style="width:81%;background:var(--c8)"></i></div></td><td class="num">18:00</td></tr>
+            <tr><td>Claude Sonnet 4.5</td><td class="num">34%</td><td><div class="mini bar" aria-label="34% used"><i style="width:34%;background:var(--c2)"></i></div></td><td class="num">18:00</td></tr>
+            <tr><td>GLM-4.7 · opencode</td><td class="num">56%</td><td><div class="mini bar" aria-label="56% used"><i style="width:56%;background:var(--c3)"></i></div></td><td class="num">20:00</td></tr>
+            <tr><td>gpt-5.2 · pi</td><td class="num">12%</td><td><div class="mini bar" aria-label="12% used"><i style="width:12%;background:var(--c9)"></i></div></td><td class="num">16:30</td></tr>
+          </tbody>
+        </table>
+        <div class="pad" style="border-top:1px solid #54546D;border-top-color:color-mix(in srgb,var(--border) 45%,transparent)">
+          <div class="k">Weekly share by agent</div>
+          <div class="bar" role="img" aria-label="Weekly share: Claude Code 61%, pi 27%, OpenCode 12%" style="display:flex;gap:2px;margin-top:var(--s2);height:10px">
+            <i style="width:61%;background:var(--c1)"></i><i style="width:27%;background:var(--c4)"></i><i style="width:12%;background:var(--c3)"></i>
+          </div>
+          <div class="legendline" style="margin-top:var(--s2)">
+            <span class="chip"><span class="dot" style="background:var(--c1)"></span> claude-code 61%</span>
+            <span class="chip"><span class="dot" style="background:var(--c4)"></span> pi 27%</span>
+            <span class="chip"><span class="dot" style="background:var(--c3)"></span> opencode 12%</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="digest" role="note">
+      <span class="tag">AI NOTE</span>
+      <p>Opus window burn is 2.1× yesterday at this hour — if the pace holds, quota runs out <strong>~40 minutes before the 18:00 reset</strong>. Shifting review turns to Sonnet buys the margin back.</p>
+      <div class="actions"><button type="button">Open plan</button><button type="button">Dismiss</button></div>
+    </div>
+
+    <footer class="status">
+      <span><span class="dot" style="background:var(--success)"></span>ingest idle</span>
+      <span><span class="dot" style="background:var(--info)"></span>4 profiles active</span>
+      <span>data: local duckdb · no telemetry</span>
+      <span style="margin-left:auto"><kbd style="border:1px solid var(--border);border-radius:2px;padding:0 4px">?</kbd> shortcuts</span>
+    </footer>
+  </main>
+</div>
+<script>/* static artboard — motion tokens honored via CSS */</script>
+</body>
+</html>

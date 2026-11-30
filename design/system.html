@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One More Token — Design System (wave)</title>
+<style>
+  :root {
+    --color-bg: #1F1F28; --color-surface: #2A2A37; --color-surface-raised: #363646;
+    --color-selection: #223249; --color-border: #54546D; --color-border-strong: #938AA9;
+    --color-fg: #DCD7BA; --color-fg-muted: #A69FB8; --color-accent: #86A2DA;
+    --color-success: #98BB6C; --color-warning: #FF9E3B; --color-danger: #FF777B; --color-info: #7FB4CA;
+    --space-unit: 4px;
+    --space-1: calc(var(--space-unit) * 1); --space-2: calc(var(--space-unit) * 2);
+    --space-3: calc(var(--space-unit) * 3); --space-4: calc(var(--space-unit) * 4);
+    --space-5: calc(var(--space-unit) * 6); --space-6: calc(var(--space-unit) * 8);
+    --space-7: calc(var(--space-unit) * 12); --space-8: calc(var(--space-unit) * 16);
+    --radius-sm: 2px; --radius-md: 4px;
+    --border-thin: 1px solid var(--color-border);
+    --font-mono: "FiraCode Nerd Font", "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1440px; background: var(--color-bg); color: var(--color-fg);
+    font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.5; padding: var(--space-6);
+  }
+  h2 { font-family: var(--font-sans); font-size: 1.25rem; font-weight: 500; margin: var(--space-7) 0 var(--space-4); }
+  h2:first-of-type { margin-top: 0; }
+  .sub { color: var(--color-fg-muted); margin-bottom: var(--space-5); }
+  .grid { display: grid; gap: var(--space-2); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .swatches { grid-template-columns: repeat(13, 1fr); }
+  .sw { height: 84px; border: var(--border-thin); border-radius: var(--radius-sm); display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-1); font-size: 0.625rem; color: var(--color-fg); }
+  .sw span { background: var(--color-bg); padding: 1px 3px; border-radius: var(--radius-sm); }
+  .chart-palette { grid-template-columns: repeat(10, 1fr); }
+  .cp { height: 48px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 0.625rem; }
+  .types p { margin-bottom: var(--space-2); }
+  .spaces .bar { background: var(--color-accent); height: 12px; display: inline-block; }
+  .spaces div { margin-bottom: var(--space-1); }
+  .cards { display: flex; gap: var(--space-4); align-items: flex-start; flex-wrap: wrap; }
+  .panel { background: var(--color-surface); border: var(--border-thin); border-radius: var(--radius-md); padding: var(--space-4); width: 260px; }
+  .panel-raised { background: var(--color-surface-raised); }
+  .muted { color: var(--color-fg-muted); }
+  .k { font-size: 0.75rem; letter-spacing: 0.02em; }
+  .big { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+  .btn { display: inline-block; background: var(--color-accent); color: var(--color-bg); border: none; border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); font: 500 0.8125rem var(--font-mono); height: 1.875rem; cursor: pointer; }
+  .btn-ghost { background: transparent; color: var(--color-accent); border: 1px solid var(--color-border-strong); }
+  .seg { display: inline-flex; border: var(--border-thin); border-radius: var(--radius-sm); overflow: hidden; }
+  .seg button { background: transparent; color: var(--color-fg-muted); border: none; padding: var(--space-1) var(--space-3); font: 0.8125rem var(--font-mono); cursor: pointer; height: 1.875rem; }
+  .seg .on { background: var(--color-selection); color: var(--color-fg); }
+  kbd { border: var(--border-thin); border-bottom-width: 2px; border-radius: var(--radius-sm); padding: 0 var(--space-1); font-size: 0.75rem; background: var(--color-surface); }
+  .status { display: flex; align-items: center; gap: var(--space-3); height: 1.75rem; border-top: var(--border-thin); padding: 0 var(--space-3); font-size: 0.75rem; color: var(--color-fg-muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .lbl { display: flex; gap: var(--space-2); align-items: center; }
+</style>
+</head>
+<body>
+  <h2>Semantic colors — wave (dark, default)</h2>
+  <p class="sub">Source: data/theme/themes.json · contrast ≥ 4.5:1 on bg/surfaces (spec §8.4)</p>
+  <div class="grid swatches" id="swatches"></div>
+
+  <h2>Chart palette (ordered)</h2>
+  <p class="sub">--chart-1 … --chart-10 · also Vega-Lite range.category · ≥ 3:1 on surfaces</p>
+  <div class="grid chart-palette" id="chartPalette"></div>
+
+  <h2>Type scale</h2>
+  <div class="types">
+    <p style="font-size:1.75rem;font-weight:700;line-height:1.2">xxl — 1.75rem / bold 700 · Burn rate hero</p>
+    <p style="font-size:1.25rem;font-weight:500">xl — 1.25rem / medium 500</p>
+    <p style="font-size:1rem">lg — 1rem / regular</p>
+    <p style="font-size:0.875rem">md — 0.875rem / regular (body default)</p>
+    <p style="font-size:0.8125rem;color:var(--color-fg-muted)">sm — 0.8125rem / metadata</p>
+    <p style="font-size:0.75rem;color:var(--color-fg-muted)">xs — 0.75rem / axis labels · line-height tight 1.2 / normal 1.5</p>
+  </div>
+
+  <h2>Spacing (unit 4px × n)</h2>
+  <div class="spaces" id="spaces"></div>
+
+  <h2>Radius, controls, components</h2>
+  <div class="cards">
+    <div class="panel">
+      <div class="k muted">PANEL — surface + radius-md 4px + border-thin 1px</div>
+      <div class="big">4.82M <span style="font-size:1rem;font-weight:400" class="muted">tok</span></div>
+      <div class="k" style="color:var(--color-success)">▲ 12% vs yesterday</div>
+    </div>
+    <div class="panel panel-raised">
+      <div class="k muted">PANEL RAISED — surface-raised</div>
+      <div class="row" style="margin-top:var(--space-3)">
+        <button class="btn">Ingest now</button>
+        <button class="btn btn-ghost">Configure</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="k muted">SEGMENTED CONTROL</div>
+      <div class="seg" style="margin-top:var(--space-3)">
+        <button>Day</button><button class="on">Window</button><button>Week</button>
+      </div>
+      <p style="margin-top:var(--space-3)" class="k muted">Keyboard: <kbd>g</kbd> <kbd>d</kbd> · control height 1.875rem</p>
+    </div>
+  </div>
+
+  <div class="status" style="margin-top:var(--space-7);">
+    <span class="dot" style="background:var(--color-success)"></span> ingest ok ·
+    <span class="dot" style="background:var(--color-warning)"></span> warn ·
+    <span class="dot" style="background:var(--color-danger)"></span> error ·
+    <span class="dot" style="background:var(--color-info)"></span> info — never color alone: label passes on the right
+    <span style="margin-left:auto">omt · wave</span>
+  </div>
+
+<script>
+  const colors = [["bg","#1F1F28"],["surface","#2A2A37"],["surface-raised","#363646"],["selection","#223249"],["border","#54546D"],["border-strong","#938AA9"],["fg","#DCD7BA"],["fg-muted","#A69FB8"],["accent","#86A2DA"],["success","#98BB6C"],["warning","#FF9E3B"],["danger","#FF777B"],["info","#7FB4CA"]];
+  document.getElementById("swatches").innerHTML = colors.map(([n,c]) =>
+    `<div class="sw" style="background:${c}"><span>${c}</span></div>`).join("");
+  const chart = ["#7E9CD8","#98BB6C","#E6C384","#D27E99","#FFA066","#957FB8","#7AA89F","#E46876","#7FB4CA","#C0A36E"];
+  document.getElementById("chartPalette").innerHTML = chart.map((c,i) =>
+    `<div class="cp" style="background:${c};color:#1F1F28">${i+1}</div>`).join("");
+  const spaces = [1,2,3,4,6,8,12,16];
+  document.getElementById("spaces").innerHTML = spaces.map((n, i) =>
+    `<div class="lbl"><span class="muted k">space-${i + 1}</span><span class="bar" style="width:${n * 4}px"></span></div>`).join("");
+</script>
+</body>
+</html>
