@@ -73,6 +73,24 @@
       "error": "Quota status unavailable. Check the local API, then retry."
     }
   },
+  "bento": {
+    "burn": {
+      "title": "Burn rate",
+      "current": "This period",
+      "prior": "Previous period",
+      "perHour": "{{tokens}} tok/h mean burn",
+      "idle": "No active usage in this period",
+      "chartLabel": "Token burn rate over the period, current versus previous"
+    },
+    "delta": {
+      "faster_one": "{{formatted}} faster burn",
+      "faster_other": "{{formatted}} faster burn",
+      "slower_one": "{{formatted}} slower burn",
+      "slower_other": "{{formatted}} slower burn",
+      "vsPrior": "than the previous period",
+      "noPrior": "No comparable previous period; the dashed baseline needs usage in that range"
+    }
+  },
   "burnRate": {
     "title": "Burn rate",
     "intro": "Quota windows per subscription. Providers do not publish exact usage: every window figure is an estimate, adjusted with your calibration readings.",

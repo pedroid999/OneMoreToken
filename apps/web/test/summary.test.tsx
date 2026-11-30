@@ -3,13 +3,15 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Summary } from "../../cli/src/summary/contract";
+import type { BurnRate } from "../../cli/src/summary/contract";
 import en from "../src/i18n/en.json";
 import es from "../src/i18n/es.json";
 import { createI18n } from "../src/i18n/i18n";
 import type { Quotas } from "../src/quotas/contract";
 import { quotaTimeFormat } from "../src/quotas/state";
 import { SummaryView } from "../src/views/SummaryView";
-import { type DownloadSeam, installDownloadSeam, memoryStorage } from "./helpers";
+import { type DownloadSeam, fakeColorScheme, installDownloadSeam, memoryStorage } from "./helpers";
+import { PreferencesProvider } from "../src/prefs/usePreferences";
 
 const from = "2026-01-01T00:00:00.000Z";
 const to = "2026-01-08T00:00:00.000Z";
@@ -40,8 +42,10 @@ const success = (): Summary => ({
   },
   days: [{ date: "2026-01-01", tokens: 1500000 }],
 });
-/** Summary requests; the quota block's GET /api/quotas is routed apart (L8). */
+/** Summary requests; the quota block's GET /api/quotas is routed apart (L8), so is GET /api/burn-rate. */
 const fetcher = vi.fn<typeof fetch>();
+let burnBody: (url: string) => Response = () =>
+  respond({ period: { from: to, to }, bucketMs: 900_000, buckets: [] });
 let quotasBody: () => Response;
 let quotaRequests: string[] = [];
 let seam: DownloadSeam;
@@ -51,6 +55,7 @@ const router: typeof fetch = async (input, init) => {
     quotaRequests.push(url);
     return quotasBody();
   }
+  if (url.startsWith("/api/burn-rate?")) return burnBody(url);
   return fetcher(input, init);
 };
 const quotaWindow = (pct: number | null, endsAt: string) => ({
@@ -122,18 +127,43 @@ afterEach(() => {
 });
 async function view() {
   const i18n = await createI18n({ storage: memoryStorage(), browserLanguages: ["en"] });
+  const scheme = fakeColorScheme(false);
   render(
     <I18nextProvider i18n={i18n}>
-      <SummaryView />
+      <PreferencesProvider
+        env={{
+          storage: memoryStorage(),
+          root: document.documentElement,
+          matchMedia: scheme.matchMedia,
+        }}
+      >
+        <SummaryView />
+      </PreferencesProvider>
     </I18nextProvider>,
   );
   return i18n;
 }
-function respond(body: Summary | Quotas = empty()) {
+function respond(body: Summary | Quotas | BurnRate = empty()) {
   return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
 }
 
 describe("Summary", () => {
+  it("burn rate card never invents a comparison without prior-period usage", async () => {
+    fetcher.mockImplementation(async () => respond(success()));
+    const priorUrl = new Date(Date.parse(from) - (Date.parse(to) - Date.parse(from))).toISOString();
+    const rate = (tokens: number): BurnRate => ({
+      period: { from, to },
+      bucketMs: 900_000,
+      buckets: [{ ts: from, tokens, usageTurns: tokens > 0 ? 1 : 0 }],
+    });
+    burnBody = (url) =>
+      respond(url.includes(encodeURIComponent(priorUrl)) ? rate(0) : rate(4_000_000));
+    await view();
+    const card = await screen.findByRole("region", { name: en.bento.burn.title });
+    await within(card).findByText(/tok\/h mean burn/, { exact: false });
+    expect(within(card).getByText(en.bento.delta.noPrior)).toBeTruthy();
+  });
+
   it("loads without ingesting, then retains first-ingest guidance and honest quota state", async () => {
     let resolve!: (response: Response) => void;
     fetcher.mockReturnValueOnce(
@@ -164,6 +194,7 @@ describe("Summary", () => {
     const cells = grid ? Array.from(grid.children) : [];
     expect(cells.map((cell) => cell.className)).toEqual([
       "bento__span-5 bento__r2",
+      "bento__span-4 bento__r2",
       "bento__span-4 bento__r2",
       "bento__span-3 bento__r2",
     ]);

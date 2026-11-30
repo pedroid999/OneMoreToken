@@ -73,6 +73,24 @@
       "error": "Estado de cuotas no disponible. Revisa la API local y vuelve a intentarlo."
     }
   },
+  "bento": {
+    "burn": {
+      "title": "Ritmo de consumo",
+      "current": "Periodo actual",
+      "prior": "Periodo anterior",
+      "perHour": "consumo medio de {{tokens}} tok/h",
+      "idle": "Sin uso activo en este periodo",
+      "chartLabel": "Ritmo de consumo de tokens durante el periodo, actual frente a anterior"
+    },
+    "delta": {
+      "faster_one": "consumo un {{formatted}} más rápido",
+      "faster_other": "consumo un {{formatted}} más rápido",
+      "slower_one": "consumo un {{formatted}} más lento",
+      "slower_other": "consumo un {{formatted}} más lento",
+      "vsPrior": "que en el periodo anterior",
+      "noPrior": "No hay periodo anterior comparable: la línea punteada necesita uso en ese rango"
+    }
+  },
   "burnRate": {
     "title": "Burn rate",
     "intro": "Ventanas de cuota por suscripción. Los proveedores no publican el uso exacto: toda cifra de ventana es una estimación, ajustada con tus lecturas de calibración.",

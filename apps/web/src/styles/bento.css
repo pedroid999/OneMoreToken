@@ -68,3 +68,17 @@
   min-height: var(--space-8);
   flex: 1;
 }
+
+.bento__delta {
+  margin: var(--space-1) 0 0;
+  color: var(--color-success);
+  font-weight: var(--font-weight-medium);
+}
+
+.bento__delta--up {
+  color: var(--color-danger);
+}
+
+.bento__delta .summary__muted {
+  font-weight: var(--font-weight-regular);
+}
