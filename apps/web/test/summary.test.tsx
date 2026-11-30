@@ -155,6 +155,22 @@ describe("Summary", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it("lays activity, costs and trend panels out in the bento grid", async () => {
+    fetcher.mockImplementation(async () => respond(success()));
+    await view();
+    await screen.findByText("2 sessions");
+    const grid = document.querySelector(".bento");
+    expect(grid).toBeTruthy();
+    const cells = grid ? Array.from(grid.children) : [];
+    expect(cells.map((cell) => cell.className)).toEqual([
+      "bento__span-5 bento__r2",
+      "bento__span-4 bento__r2",
+      "bento__span-3 bento__r2",
+    ]);
+    expect(screen.getByRole("region", { name: en.summary.activity }).closest(".bento")).toBe(grid);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
   it("renders split tokens, distinct USD costs, coverage and UTC trend; hot locale switch retains metrics and range", async () => {
     fetcher.mockImplementation(async () => respond(success()));
     const i18n = await view();
