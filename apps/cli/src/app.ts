@@ -46,7 +46,7 @@ import {
   sqlMessage,
 } from "./sql/service";
 import { createSavedQueryStore, SavedQueryError } from "./sql/views";
-import { readSummary, summaryPeriod } from "./summary/service";
+import { readBurnRate, readSummary, summaryPeriod } from "./summary/service";
 import { readTools } from "./tools/service";
 import { createViewStore, MAX_VIEW_BYTES, ViewError, type ViewStoreOptions } from "./views/store";
 import { missingDistPage, readWebFile } from "./web/static";
@@ -121,6 +121,20 @@ export function createApp(db: Database, options: AppOptions = {}): Hono {
       return c.json(await readSummary(db, period));
     } catch {
       return c.json({ error: "summary unavailable" }, 500);
+    }
+  });
+
+  app.get("/api/burn-rate", async (c) => {
+    const period = summaryPeriod(new URL(c.req.url).searchParams);
+    if (!period) return c.json({ error: "invalid summary period" }, 400);
+    c.header("Cache-Control", "no-store");
+    try {
+      return c.json(await readBurnRate(db, period));
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("too long")) {
+        return c.json({ error: "burn-rate period too long" }, 400);
+      }
+      return c.json({ error: "burn rate unavailable" }, 500);
     }
   });
 

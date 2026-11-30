@@ -7,9 +7,12 @@ import {
   TurnSchema,
 } from "@omt/core";
 import { withDatabase } from "../db-queue";
-import type { CostCoverage, Summary, SummaryPeriod } from "./contract";
+import type { BurnRate, BurnRateBucket, CostCoverage, Summary, SummaryPeriod } from "./contract";
 
 const DAY = 86400000;
+const BUCKET_MS = 15 * 60_000;
+/** Zero-filling every 15-minute bucket costs ~1.9KB each; cap the span at 16 days. */
+const BUCKET_CAP = 1536;
 const utcDay = (ms: number) => Math.floor(ms / DAY) * DAY;
 
 /** Both bounds or neither. Millisecond precision avoids silently truncating finer timestamps. */
@@ -62,6 +65,45 @@ function numeric(value: unknown, integer = true): number {
     throw new Error("unsafe summary");
   }
   return number;
+}
+
+/** Aggregate-only 15-minute token buckets over `turns`; no session or turn identity leaves the DB. */
+export function readBurnRate(
+  db: Database,
+  period: SummaryPeriod,
+): Promise<BurnRate> {
+  return withDatabase(db, async () => {
+    const fromMs = Date.parse(period.from);
+    const toMs = Date.parse(period.to);
+    const first = Math.floor(fromMs / BUCKET_MS) * BUCKET_MS;
+    const count = Math.floor((toMs - 1) / BUCKET_MS) * BUCKET_MS - first + BUCKET_MS;
+    if (count / BUCKET_MS > BUCKET_CAP) throw new Error("burn-rate period too long");
+    const rows = await db.all(
+      `SELECT floor(epoch_ms(t.ts) / ${BUCKET_MS}) * ${BUCKET_MS} AS bucket,
+      coalesce(sum(input_tokens::HUGEINT + output_tokens::HUGEINT + cache_read_tokens::HUGEINT + cache_write_tokens::HUGEINT), 0) AS tokens,
+      count(u.turn_id) AS usage_turns
+      FROM turns t LEFT JOIN usage u ON u.turn_id = t.id
+      WHERE t.ts >= $1::TIMESTAMPTZ AND t.ts < $2::TIMESTAMPTZ
+      GROUP BY 1 ORDER BY 1`,
+      [period.from, period.to],
+    );
+    const byBucket = new Map<number, { tokens: number; usageTurns: number }>();
+    for (const row of rows) {
+      byBucket.set(Number(row.bucket), {
+        tokens: numeric(row.tokens),
+        usageTurns: numeric(row.usage_turns),
+      });
+    }
+    const buckets: BurnRateBucket[] = [];
+    for (let ms = first; ms < toMs; ms += BUCKET_MS) {
+      buckets.push({
+        ts: new Date(ms).toISOString(),
+        tokens: byBucket.get(ms)?.tokens ?? 0,
+        usageTurns: byBucket.get(ms)?.usageTurns ?? 0,
+      });
+    }
+    return { period, bucketMs: BUCKET_MS, buckets };
+  });
 }
 
 /** One queue operation covers all queries: no reads inside an ingestion transaction. */
