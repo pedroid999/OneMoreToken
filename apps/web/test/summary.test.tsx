@@ -2,14 +2,15 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Summary } from "../../cli/src/summary/contract";
+import type { BurnRate, Summary } from "../../cli/src/summary/contract";
 import en from "../src/i18n/en.json";
 import es from "../src/i18n/es.json";
 import { createI18n } from "../src/i18n/i18n";
+import { PreferencesProvider } from "../src/prefs/usePreferences";
 import type { Quotas } from "../src/quotas/contract";
 import { quotaTimeFormat } from "../src/quotas/state";
 import { SummaryView } from "../src/views/SummaryView";
-import { type DownloadSeam, installDownloadSeam, memoryStorage } from "./helpers";
+import { type DownloadSeam, fakeColorScheme, installDownloadSeam, memoryStorage } from "./helpers";
 
 const from = "2026-01-01T00:00:00.000Z";
 const to = "2026-01-08T00:00:00.000Z";
@@ -40,10 +41,14 @@ const success = (): Summary => ({
   },
   days: [{ date: "2026-01-01", tokens: 1500000 }],
 });
-/** Summary requests; the quota block's GET /api/quotas is routed apart (L8). */
+/** Summary requests; the quota block's GET /api/quotas is routed apart (L8), so is GET /api/burn-rate. */
 const fetcher = vi.fn<typeof fetch>();
+/** An empty burn-rate series; tests that need buckets reassign burnBody and this restores it. */
+const burnEmpty = () => respond({ period: { from: to, to }, bucketMs: 900_000, buckets: [] });
+let burnBody: (url: string) => Response = burnEmpty;
 let quotasBody: () => Response;
 let quotaRequests: string[] = [];
+let burnRequests: string[] = [];
 let seam: DownloadSeam;
 const router: typeof fetch = async (input, init) => {
   const url = String(input);
@@ -51,6 +56,13 @@ const router: typeof fetch = async (input, init) => {
     quotaRequests.push(url);
     return quotasBody();
   }
+  if (url.startsWith("/api/burn-rate?")) {
+    burnRequests.push(url);
+    return burnBody(url);
+  }
+  // Bento analytics cards query the explorer; this suite only cares about the Summary request.
+  if (url === "/api/explorer/query")
+    return respond({ columns: [], rows: [], overlapping: false, truncated: false });
   return fetcher(input, init);
 };
 const quotaWindow = (pct: number | null, endsAt: string) => ({
@@ -112,7 +124,9 @@ beforeEach(() => {
   vi.stubGlobal("fetch", router);
   fetcher.mockReset();
   quotasBody = () => respond(quotas());
+  burnBody = burnEmpty;
   quotaRequests = [];
+  burnRequests = [];
   seam = installDownloadSeam();
 });
 afterEach(() => {
@@ -122,18 +136,43 @@ afterEach(() => {
 });
 async function view() {
   const i18n = await createI18n({ storage: memoryStorage(), browserLanguages: ["en"] });
+  const scheme = fakeColorScheme(false);
   render(
     <I18nextProvider i18n={i18n}>
-      <SummaryView />
+      <PreferencesProvider
+        env={{
+          storage: memoryStorage(),
+          root: document.documentElement,
+          matchMedia: scheme.matchMedia,
+        }}
+      >
+        <SummaryView />
+      </PreferencesProvider>
     </I18nextProvider>,
   );
   return i18n;
 }
-function respond(body: Summary | Quotas = empty()) {
+function respond(body: unknown = empty()) {
   return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
 }
 
 describe("Summary", () => {
+  it("burn rate card never invents a comparison without prior-period usage", async () => {
+    fetcher.mockImplementation(async () => respond(success()));
+    const priorUrl = new Date(Date.parse(from) - (Date.parse(to) - Date.parse(from))).toISOString();
+    const rate = (tokens: number): BurnRate => ({
+      period: { from, to },
+      bucketMs: 900_000,
+      buckets: [{ ts: from, tokens, usageTurns: tokens > 0 ? 1 : 0 }],
+    });
+    burnBody = (url) =>
+      respond(url.includes(encodeURIComponent(priorUrl)) ? rate(0) : rate(4_000_000));
+    await view();
+    const card = await screen.findByRole("region", { name: en.bento.burn.title });
+    await within(card).findByText(/tok\/h mean burn/, { exact: false });
+    expect(within(card).getByText(en.bento.delta.noPrior)).toBeTruthy();
+  });
+
   it("loads without ingesting, then retains first-ingest guidance and honest quota state", async () => {
     let resolve!: (response: Response) => void;
     fetcher.mockReturnValueOnce(
@@ -152,6 +191,36 @@ describe("Summary", () => {
     });
     expect(screen.getByText(en.summary.empty.title)).toBeTruthy();
     expect(screen.getByText("pnpm omt ingest").tagName).toBe("CODE");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("lays activity, costs and trend panels out in the bento grid", async () => {
+    fetcher.mockImplementation(async () => respond(success()));
+    await view();
+    await screen.findByText("2 sessions");
+    const grid = document.querySelector(".bento");
+    expect(grid).toBeTruthy();
+    const cells = grid ? Array.from(grid.children) : [];
+    expect(cells.map((cell) => cell.className)).toEqual([
+      "bento__span-5 bento__r2",
+      "bento__span-4 bento__r2",
+      "bento__span-4 bento__r2",
+      "bento__span-4 bento__r2",
+      "bento__span-4 bento__r2",
+      "bento__span-4 bento__r2",
+      "bento__span-3 bento__r2",
+      "bento__span-12 bento__r2",
+    ]);
+    // Costs, models, agents and trend keep their cells; the heatmap closes the grid.
+    expect(screen.getByRole("region", { name: en.summary.costs }).closest(".bento")).toBe(grid);
+    expect(screen.getByRole("region", { name: en.bento.models.title }).closest(".bento")).toBe(
+      grid,
+    );
+    expect(screen.getByRole("region", { name: en.bento.agents.title }).closest(".bento")).toBe(
+      grid,
+    );
+    expect(screen.getByRole("region", { name: en.bento.heat.title }).closest(".bento")).toBe(grid);
+    expect(screen.getByRole("region", { name: en.summary.activity }).closest(".bento")).toBe(grid);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
@@ -174,7 +243,7 @@ describe("Summary", () => {
       await i18n.changeLanguage("es");
     });
     expect(screen.getAllByText("1,5 M").length).toBeGreaterThan(0);
-    expect(screen.getByText(es.summary.quota.title)).toBeTruthy();
+    expect(screen.getByText(es.bento.quota.title)).toBeTruthy();
     expect(window.location.search).toBe(search);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
@@ -290,8 +359,8 @@ describe("Summary", () => {
   });
 });
 
-describe('Summary quota status (S9: "estado de cuotas")', () => {
-  const quotaRegion = () => screen.findByRole("region", { name: en.summary.quota.title });
+describe('Summary quota runway (S9: "estado de cuotas")', () => {
+  const quotaRegion = () => screen.findByRole("region", { name: en.bento.quota.title });
 
   it("requests the period's quotas once and shows each current window as estimated", async () => {
     fetcher.mockImplementation(async () => respond(success()));
@@ -310,8 +379,8 @@ describe('Summary quota status (S9: "estado de cuotas")', () => {
       ),
     ).toBeTruthy();
     expect(within(region).getByText(en.burnRate.pace.notBeforeReset)).toBeTruthy();
-    expect(within(region).getByText(en.summary.quota.noWindow)).toBeTruthy();
-    const link = within(region).getByRole("link", { name: en.summary.quota.open });
+    expect(within(region).getByText(en.burnRate.windows.noCurrent)).toBeTruthy();
+    const link = within(region).getByRole("link", { name: en.bento.quota.open });
     expect(link.getAttribute("href")).toContain("/burn-rate");
     await act(async () => {
       await i18n.changeLanguage("es");
@@ -325,8 +394,8 @@ describe('Summary quota status (S9: "estado de cuotas")', () => {
     quotasBody = () => respond(quotas({ config: { status: "missing" }, subscriptions: [] }));
     await view();
     const region = await quotaRegion();
-    expect(await within(region).findByText(en.summary.quota.missing)).toBeTruthy();
-    expect(within(region).getByRole("link", { name: en.summary.quota.open })).toBeTruthy();
+    expect(await within(region).findByText(en.bento.quota.missing)).toBeTruthy();
+    expect(within(region).getByRole("link", { name: en.bento.quota.open })).toBeTruthy();
   });
 
   it("flags an invalid config and a failed request without hiding the summary", async () => {
@@ -334,14 +403,12 @@ describe('Summary quota status (S9: "estado de cuotas")', () => {
     quotasBody = () => respond(quotas({ config: { status: "invalid" }, subscriptions: [] }));
     await view();
     const region = await quotaRegion();
-    expect(await within(region).findByText(en.summary.quota.invalid)).toBeTruthy();
+    expect(await within(region).findByText(en.bento.quota.invalid)).toBeTruthy();
     cleanup();
     quotasBody = () => new Response("PRIVATE", { status: 500 });
     await view();
     const failed = await quotaRegion();
-    expect((await within(failed).findByRole("alert")).textContent).toContain(
-      en.summary.quota.error,
-    );
+    expect((await within(failed).findByRole("alert")).textContent).toContain(en.bento.quota.error);
     expect(document.body.textContent).not.toContain("PRIVATE");
     expect(await screen.findByText("2 sessions")).toBeTruthy();
   });
@@ -362,5 +429,104 @@ describe("Summary exports (S7, Phase 4 L30)", () => {
     expect(await seam.text(seam.downloads[0])).toBe(
       `${[en.summary.dayUtc, en.summary.totalTokens].join(",")}\r\n2026-01-01,1500000\r\n`,
     );
+  });
+});
+
+/** The default subscription with one five-hour window carrying an unreached projection. */
+const projectionBody = (projectedLimitAt: string): Quotas => {
+  const base = quotas();
+  return {
+    ...base,
+    subscriptions: base.subscriptions.map((subscription) => ({
+      ...subscription,
+      windows: subscription.windows.map((window) =>
+        window.kind === "five_hours"
+          ? {
+              ...window,
+              projection: { projectedLimitAt, reached: false as const, estimated: true as const },
+            }
+          : window,
+      ),
+    })),
+  };
+};
+
+describe("Summary > insight strip (T7, S7/S8)", () => {
+  const rate = (tokens: number): BurnRate => ({
+    period: { from, to },
+    bucketMs: 900_000,
+    buckets: [{ ts: from, tokens, usageTurns: tokens > 0 ? 1 : 0 }],
+  });
+  const priorUrl = new Date(Date.parse(from) - (Date.parse(to) - Date.parse(from))).toISOString();
+  const strip = (title: string) => screen.findByRole("note", { name: title });
+
+  it("reports a 15%+ faster pace from the same delta as the hero card, outside the grid", async () => {
+    fetcher.mockImplementation(async () => respond(success()));
+    burnBody = (url) =>
+      respond(url.includes(encodeURIComponent(priorUrl)) ? rate(2_000_000) : rate(4_000_000));
+    const i18n = await view();
+    const note = await strip(en.bento.insight.title);
+    expect(
+      await within(note).findByText(
+        i18n.t("bento.insight.paceFaster", { count: 100, formatted: "100%" }),
+      ),
+    ).toBeTruthy();
+    expect(within(note).queryByText(i18n.t("bento.insight.quiet"))).toBeNull();
+    const hero = await screen.findByRole("region", { name: en.bento.burn.title });
+    expect(
+      within(hero).getByText(i18n.t("bento.delta.faster", { count: 100, formatted: "100%" })),
+    ).toBeTruthy();
+    expect(note.closest(".bento")).toBeNull();
+    expect(note.previousElementSibling).toBe(document.querySelector(".bento"));
+  });
+
+  it("names the locale-formatted quota projection instant and no pace finding", async () => {
+    fetcher.mockImplementation(async () => respond(success()));
+    const projectedLimitAt = "2026-01-08T01:00:00.000Z";
+    quotasBody = () => respond(projectionBody(projectedLimitAt));
+    const i18n = await view();
+    const note = await strip(en.bento.insight.title);
+    const expected = new Intl.DateTimeFormat("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "UTC",
+    }).format(new Date(projectedLimitAt));
+    expect(
+      await within(note).findByText(
+        i18n.t("bento.insight.limitProjection", { formatted: expected }),
+      ),
+    ).toBeTruthy();
+    expect(within(note).queryByText(/burn pace/i)).toBeNull();
+  });
+
+  it("falls back to the quiet state and invents no figure when no data answers", async () => {
+    fetcher.mockImplementation(async () => respond(empty()));
+    quotasBody = () => new Response("PRIVATE", { status: 500 });
+    const i18n = await view();
+    const note = await strip(en.bento.insight.title);
+    expect(await within(note).findByText(i18n.t("bento.insight.quiet"))).toBeTruthy();
+    expect(note.textContent).not.toContain("%");
+    expect(document.body.textContent).not.toContain("PRIVATE");
+  });
+
+  it("names the strip from i18n and switches locale in place without refetching", async () => {
+    fetcher.mockImplementation(async () => respond(success()));
+    const i18n = await view();
+    const note = await strip(en.bento.insight.title);
+    await within(note).findByText(i18n.t("bento.insight.quiet"));
+    expect(note.getAttribute("aria-label")).toBe(en.bento.insight.title);
+    const summaryCalls = fetcher.mock.calls.length;
+    const burnCalls = burnRequests.length;
+    const quotaCalls = quotaRequests.length;
+    expect(burnCalls).toBeGreaterThan(0);
+    await act(async () => {
+      await i18n.changeLanguage("es");
+    });
+    const spanish = await screen.findByRole("note", { name: es.bento.insight.title });
+    expect(within(spanish).getByText(i18n.t("bento.insight.quiet"))).toBeTruthy();
+    expect(spanish.getAttribute("aria-label")).toBe(es.bento.insight.title);
+    expect(fetcher.mock.calls.length).toBe(summaryCalls);
+    expect(burnRequests.length).toBe(burnCalls);
+    expect(quotaRequests.length).toBe(quotaCalls);
   });
 });

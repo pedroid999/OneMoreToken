@@ -62,15 +62,66 @@
       "title": "No hay sesiones en este periodo",
       "body": "Ingiere las sesiones locales de tus agentes por primera vez o elige otro periodo para ver la actividad existente.",
       "command": "pnpm omt ingest"
+    }
+  },
+  "bento": {
+    "burn": {
+      "title": "Ritmo de consumo",
+      "current": "Periodo actual",
+      "prior": "Periodo anterior",
+      "perHour": "consumo medio de {{tokens}} tok/h",
+      "idle": "Sin uso activo en este periodo",
+      "chartLabel": "Ritmo de consumo de tokens durante el periodo, actual frente a anterior"
+    },
+    "delta": {
+      "faster_one": "consumo un {{formatted}} más rápido",
+      "faster_other": "consumo un {{formatted}} más rápido",
+      "slower_one": "consumo un {{formatted}} más lento",
+      "slower_other": "consumo un {{formatted}} más lento",
+      "vsPrior": "que en el periodo anterior",
+      "noPrior": "No hay periodo anterior comparable: la línea punteada necesita uso en ese rango"
     },
     "quota": {
-      "title": "Estado de cuotas",
+      "title": "Margen de cuota",
       "open": "Abrir Burn rate",
-      "noWindow": "Ninguna ventana abierta",
+      "unknown": "Desconocido: aún no hay un límite calibrado",
       "missing": "Todavía no hay suscripciones configuradas: Burn rate explica cómo hacerlo.",
       "empty": "Tu fichero de suscripciones no tiene suscripciones.",
       "invalid": "El fichero de suscripciones no es válido: Burn rate explica cómo corregirlo.",
-      "error": "Estado de cuotas no disponible. Revisa la API local y vuelve a intentarlo."
+      "error": "Margen de cuota no disponible. Revisa la API local y vuelve a intentarlo."
+    },
+    "models": {
+      "title": "Modelos principales · coste calculado",
+      "chartLabel": "Modelos ordenados por coste calculado; un modelo sin coste conocido no dibuja barra",
+      "unknownModel": "Modelo desconocido",
+      "unpriced_one": "{{formatted}} modelo aún no tiene coste calculado y no dibuja barra",
+      "unpriced_other": "{{formatted}} modelos aún no tienen coste calculado y no dibujan barra",
+      "empty": "Sin uso de modelos en este periodo",
+      "error": "Modelos principales no disponible. Comprueba la API local y el periodo y reintenta."
+    },
+    "agents": {
+      "title": "Sesiones por día · por agente",
+      "chartLabel": "Sesiones por día de cada agente",
+      "unnamed_one": "{{formatted}} sesión no tiene agente registrado",
+      "unnamed_other": "{{formatted}} sesiones no tienen agente registrado",
+      "empty": "No hay sesiones que mostrar en este periodo",
+      "error": "Sesiones por día no disponible. Comprueba la API local y el periodo y reintenta."
+    },
+    "heat": {
+      "title": "Actividad · día × hora",
+      "chartLabel": "Tokens por día y hora UTC durante las últimas cuatro semanas",
+      "range": "Últimos 28 días UTC, hasta {{date}}",
+      "empty": "Sin uso en los últimos 28 días",
+      "error": "Mapa de actividad no disponible. Comprueba la API local y el periodo y reintenta."
+    },
+    "insight": {
+      "title": "Visión del periodo (calculada localmente)",
+      "paceFaster_one": "El ritmo de consumo está un {{formatted}} por encima del periodo anterior: reserva margen.",
+      "paceFaster_other": "El ritmo de consumo está un {{formatted}} por encima del periodo anterior: reserva margen.",
+      "paceSlower_one": "El ritmo de consumo está un {{formatted}} por debajo del periodo anterior.",
+      "paceSlower_other": "El ritmo de consumo está un {{formatted}} por debajo del periodo anterior.",
+      "limitProjection": "Al ritmo actual, un límite de cuota se alcanzaría hacia las {{formatted}}.",
+      "quiet": "El consumo es estable: ningún umbral está cerca al ritmo actual."
     }
   },
   "burnRate": {

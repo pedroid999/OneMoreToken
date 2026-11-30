@@ -7,8 +7,19 @@ import { SegmentedControl } from "../components/SegmentedControl";
 import { rangeSlug } from "../export/download";
 import { TableExport } from "../export/TableExport";
 import { formatNumber, formatTokensM, formatUsd } from "../i18n/format";
-import { QuotaStatus } from "../quotas/QuotaStatus";
+import { isQuotas } from "../quotas/contract";
+import { quotasRequest } from "../quotas/state";
+import { useJson } from "../quotas/useJson";
 import { useLocation } from "../router";
+import { BentoAgentsCard } from "../summary/BentoAgentsCard";
+import { BentoHeatmapCard } from "../summary/BentoHeatmapCard";
+import { BentoModelsCard } from "../summary/BentoModelsCard";
+import { BurnRateCard } from "../summary/BurnRateCard";
+import { burnRateDelta } from "../summary/burn-rate";
+import { InsightCard } from "../summary/InsightCard";
+import { QuotaRunwayCard } from "../summary/QuotaRunwayCard";
+import { useBurnRatePair } from "../summary/use-burn-rate";
+import "../styles/bento.css";
 import "../styles/quotas.css";
 import "../styles/summary.css";
 
@@ -64,6 +75,17 @@ export function SummaryView() {
     timeZone: "UTC",
   });
   const dayFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  // The insight strip names a projected instant and an hour matters there, unlike the day format.
+  const instantFormat = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  });
+  // One burn-rate pair and one delta feed both the hero card and the insight strip (T7, S7).
+  const burn = useBurnRatePair(from, to);
+  const delta = burnRateDelta(burn.current, burn.prior);
+  // The runway card reads this single GET /api/quotas answer; the strip reads it too.
+  const quotas = useJson(quotasRequest({ from, to }), isQuotas);
   const period = data?.period;
   const issues = data ? data.issues.warning + data.issues.error + data.issues.critical : 0;
 
@@ -92,101 +114,131 @@ export function SummaryView() {
           </p>
         ) : null}
       </div>
-      <QuotaStatus from={from} to={to} language={language} />
-      <Panel
-        title={t("summary.activity")}
-        status={failed ? "error" : !data ? "loading" : data.turns === 0 ? "empty" : "ready"}
-        error={{ message: t("summary.error"), onRetry: () => setAttempt((value) => value + 1) }}
-        empty={
-          <EmptyState
-            title={t("summary.empty.title")}
-            body={t("summary.empty.body")}
-            command={t("summary.empty.command")}
-          />
-        }
-      >
-        {data ? (
-          <>
-            <p className="summary__total">{formatTokensM(data.tokens.total, language)}</p>
-            <p>
-              {t("summary.sessions", {
-                count: data.sessions,
-                formatted: formatNumber(data.sessions, language),
-              })}
-            </p>
-            <p>
-              {t("summary.turns", {
-                count: data.turns,
-                formatted: formatNumber(data.turns, language),
-              })}
-            </p>
-            <dl className="summary__breakdown">
-              {(["input", "output", "cacheRead", "cacheWrite"] as const).map((key) => (
-                <div key={key}>
-                  <dt>{t(`summary.tokens.${key}`)}</dt>
-                  <dd>{formatTokensM(data.tokens[key], language)}</dd>
-                </div>
-              ))}
-            </dl>
-          </>
-        ) : null}
-      </Panel>
-      {data ? (
-        <>
-          <Panel title={t("summary.costs")}>
-            <dl className="summary__costs">
-              {(["reported", "computed"] as const).map((key) => (
-                <div key={key}>
-                  <dt>
-                    {t(
-                      key === "computed" && data.pricing.basis === "current-reference"
-                        ? "summary.estimatedApiEquivalent"
-                        : `summary.${key}`,
-                    )}
-                  </dt>
-                  <dd>
-                    {data.costs[key].usd === null
-                      ? t("summary.unknown")
-                      : formatUsd(data.costs[key].usd, language)}
-                  </dd>
-                  <dd className="summary__muted">
-                    {t(
-                      data.costs[key].unknown > 0 ? "summary.coverage" : "summary.completeCoverage",
-                      {
-                        known: formatNumber(data.costs[key].known, language),
-                        total: formatNumber(data.usageTurns, language),
-                      },
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            {data.pricing.basis === "current-reference" ? (
+      {issues > 0 && data ? (
+        <p className="summary__warning">
+          {t("summary.issues", {
+            warning: formatNumber(data.issues.warning, language),
+            error: formatNumber(data.issues.error, language),
+            critical: formatNumber(data.issues.critical, language),
+          })}
+        </p>
+      ) : null}
+      <div className="bento">
+        <div className="bento__span-5 bento__r2">
+          <Panel
+            title={t("summary.activity")}
+            status={failed ? "error" : !data ? "loading" : data.turns === 0 ? "empty" : "ready"}
+            error={{ message: t("summary.error"), onRetry: () => setAttempt((value) => value + 1) }}
+            empty={
+              <EmptyState
+                title={t("summary.empty.title")}
+                body={t("summary.empty.body")}
+                command={t("summary.empty.command")}
+              />
+            }
+          >
+            {data ? (
               <>
-                <p className="summary__muted">
-                  {t("summary.referenceDate", {
-                    date: dayFormat.format(new Date(`${data.pricing.observedAt}T00:00:00Z`)),
+                <p className="summary__total">{formatTokensM(data.tokens.total, language)}</p>
+                <p>
+                  {t("summary.sessions", {
+                    count: data.sessions,
+                    formatted: formatNumber(data.sessions, language),
                   })}
                 </p>
-                <p className="summary__muted">{t("summary.referenceNote")}</p>
-                <p className="summary__muted">{t("summary.referenceAssumptions")}</p>
+                <p>
+                  {t("summary.turns", {
+                    count: data.turns,
+                    formatted: formatNumber(data.turns, language),
+                  })}
+                </p>
+                <dl className="summary__breakdown">
+                  {(["input", "output", "cacheRead", "cacheWrite"] as const).map((key) => (
+                    <div key={key}>
+                      <dt>{t(`summary.tokens.${key}`)}</dt>
+                      <dd>{formatTokensM(data.tokens[key], language)}</dd>
+                    </div>
+                  ))}
+                </dl>
               </>
             ) : null}
-            {data.pricing.staleUsageTurns > 0 ? (
-              <p className="summary__warning">
-                {t("summary.stalePricing", {
-                  count: data.pricing.staleUsageTurns,
-                  formatted: formatNumber(data.pricing.staleUsageTurns, language),
-                })}{" "}
-                <code>{t("summary.empty.command")}</code>
-              </p>
-            ) : null}
-            {data.costs.computed.unknown > 0 ? (
-              <p className="summary__warning">{t("summary.missingPricing")}</p>
-            ) : null}
-            <p className="summary__muted">{t("summary.costNote")}</p>
           </Panel>
-          {data.turns > 0 ? (
+        </div>
+        <div className="bento__span-4 bento__r2">
+          <BurnRateCard rate={burn} delta={delta} language={language} />
+        </div>
+        <div className="bento__span-4 bento__r2">
+          <QuotaRunwayCard quotas={quotas} language={language} />
+        </div>
+        <div className="bento__span-4 bento__r2">
+          <Panel title={t("summary.costs")}>
+            {data ? (
+              <>
+                <dl className="summary__costs">
+                  {(["reported", "computed"] as const).map((key) => (
+                    <div key={key}>
+                      <dt>
+                        {t(
+                          key === "computed" && data.pricing.basis === "current-reference"
+                            ? "summary.estimatedApiEquivalent"
+                            : `summary.${key}`,
+                        )}
+                      </dt>
+                      <dd>
+                        {data.costs[key].usd === null
+                          ? t("summary.unknown")
+                          : formatUsd(data.costs[key].usd, language)}
+                      </dd>
+                      <dd className="summary__muted">
+                        {t(
+                          data.costs[key].unknown > 0
+                            ? "summary.coverage"
+                            : "summary.completeCoverage",
+                          {
+                            known: formatNumber(data.costs[key].known, language),
+                            total: formatNumber(data.usageTurns, language),
+                          },
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                {data.pricing.basis === "current-reference" ? (
+                  <>
+                    <p className="summary__muted">
+                      {t("summary.referenceDate", {
+                        date: dayFormat.format(new Date(`${data.pricing.observedAt}T00:00:00Z`)),
+                      })}
+                    </p>
+                    <p className="summary__muted">{t("summary.referenceNote")}</p>
+                    <p className="summary__muted">{t("summary.referenceAssumptions")}</p>
+                  </>
+                ) : null}
+                {data.pricing.staleUsageTurns > 0 ? (
+                  <p className="summary__warning">
+                    {t("summary.stalePricing", {
+                      count: data.pricing.staleUsageTurns,
+                      formatted: formatNumber(data.pricing.staleUsageTurns, language),
+                    })}{" "}
+                    <code>{t("summary.empty.command")}</code>
+                  </p>
+                ) : null}
+                {data.costs.computed.unknown > 0 ? (
+                  <p className="summary__warning">{t("summary.missingPricing")}</p>
+                ) : null}
+                <p className="summary__muted">{t("summary.costNote")}</p>
+              </>
+            ) : null}
+          </Panel>
+        </div>
+        <div className="bento__span-4 bento__r2">
+          <BentoModelsCard from={from} to={to} language={language} />
+        </div>
+        <div className="bento__span-4 bento__r2">
+          <BentoAgentsCard from={from} to={to} language={language} />
+        </div>
+        <div className="bento__span-3 bento__r2">
+          {data && data.turns > 0 ? (
             <Panel
               title={t("summary.trend")}
               actions={
@@ -220,17 +272,17 @@ export function SummaryView() {
               </table>
             </Panel>
           ) : null}
-          {issues > 0 ? (
-            <p className="summary__warning">
-              {t("summary.issues", {
-                warning: formatNumber(data.issues.warning, language),
-                error: formatNumber(data.issues.error, language),
-                critical: formatNumber(data.issues.critical, language),
-              })}
-            </p>
-          ) : null}
-        </>
-      ) : null}
+        </div>
+        <div className="bento__span-12 bento__r2">
+          <BentoHeatmapCard from={from} to={to} language={language} />
+        </div>
+      </div>
+      <InsightCard
+        current={burn.current}
+        delta={delta}
+        quotas={quotas.data}
+        formatDateTime={(date) => instantFormat.format(date)}
+      />
     </>
   );
 }

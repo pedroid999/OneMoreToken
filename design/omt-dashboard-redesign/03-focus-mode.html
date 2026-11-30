@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMT — 03 Focus mode</title>
+<style>
+  :root {
+    --bg:#1F1F28; --surface:#2A2A37; --raised:#363646; --selection:#223249;
+    --border:#54546D; --border-strong:#938AA9; --fg:#DCD7BA; --fg-muted:#A69FB8;
+    --accent:#86A2DA; --success:#98BB6C; --warning:#FF9E3B; --danger:#FF777B; --info:#7FB4CA;
+    --c1:#7E9CD8; --c2:#98BB6C; --c3:#E6C384; --c4:#D27E99; --c5:#FFA066; --c6:#957FB8; --c7:#7AA89F; --c8:#E46876; --c9:#7FB4CA; --c10:#C0A36E;
+    --u:4px; --s1:calc(var(--u)*1); --s2:calc(var(--u)*2); --s3:calc(var(--u)*3); --s4:calc(var(--u)*4);
+    --s5:calc(var(--u)*6); --s6:calc(var(--u)*8); --s7:calc(var(--u)*12);
+    --r-sm:2px; --r-md:4px;
+    --mono:"FiraCode Nerd Font","Fira Code","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --df:100ms; --db:160ms; --ease:cubic-bezier(0.2,0,0,1);
+  }
+  *{box-sizing:border-box;margin:0}
+  html{color-scheme:dark}
+  body{width:1440px;min-height:900px;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:.875rem;line-height:1.5;
+       padding:var(--s6) var(--s7)}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(900px 420px at 75% -10%, rgba(134,162,218,.08), transparent 70%);}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:var(--s1);border-radius:var(--r-sm)}
+  header.bar{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s6)}
+  .brand{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted)}
+  .brand b{color:var(--fg)}
+  header .seg{margin-left:auto}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;height:1.875rem}
+  .seg button{background:transparent;border:none;color:var(--fg-muted);padding:0 var(--s3);font:.8125rem var(--mono);cursor:pointer}
+  .seg button:hover{background:var(--raised)}
+  .seg .on{background:var(--selection);color:var(--fg)}
+  .clock{font-variant-numeric:tabular-nums;color:var(--fg-muted)}
+
+  /* the question */
+  .question{max-width:60rem}
+  .q-label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .answer{font-family:var(--sans);font-size:2.5rem;font-weight:700;line-height:1.2;margin-top:var(--s2)}
+  .answer .neg{color:var(--warning)}
+  .reasoning{margin-top:var(--s3);color:var(--fg-muted);max-width:52rem}
+  .reasoning strong{color:var(--fg)}
+
+  /* runway strip */
+  .strip{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:var(--s4);margin-top:var(--s5)}
+  .strip .card{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:var(--s4)}
+  .card .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-muted)}
+  .continuous{margin-top:var(--s2);display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+  .continuous i{height:14px;border-radius:2px;background:var(--raised)}
+  .card .note{margin-top:var(--s2);font-size:.8125rem;color:var(--fg-muted)}
+  .card .note b{color:var(--fg)}
+  .pill{display:inline-block;border:1px solid var(--border);border-radius:var(--r-sm);padding:1px var(--s2);font-size:.75rem;color:var(--fg)}
+
+  /* trend + levels */
+  .lower{display:grid;grid-template-columns:1.5fr 1fr;gap:var(--s4);margin-top:var(--s4)}
+  .panel{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:var(--s4)}
+  .panel h2{font-family:var(--sans);font-size:1rem;font-weight:500}
+  .axis-lbl{font-size:10px;fill:var(--fg-muted);font-family:var(--mono)}
+  .rows{display:flex;flex-direction:column;margin-top:var(--s2)}
+  .rows .r{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) 0;border-top:1px solid transparent;border-bottom:1px solid color-mix(in srgb,var(--border) 40%,transparent);font-size:.8125rem}
+  .rows .r:hover{background:var(--raised)}
+  .rows .nm{min-width:11rem}
+  .rows .track{flex:1;height:8px;background:var(--bg);border-radius:var(--r-sm);overflow:hidden}
+  .rows .track>i{display:block;height:100%}
+  .rows .n{font-variant-numeric:tabular-nums;min-width:7rem;text-align:right;color:var(--fg-muted)}
+  .rows .n b{color:var(--fg)}
+  .hint{margin-top:var(--s3);font-size:.75rem;color:var(--fg-muted)}
+  .hint kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:var(--r-sm);padding:0 var(--s1);background:var(--surface);font-size:.625rem}
+  footer.status{margin-top:var(--s6);display:flex;gap:var(--s4);font-size:.75rem;color:var(--fg-muted)}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:var(--s1)}
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <span class="brand">One<b>·</b>More<b>·</b>Token</span>
+    <span class="clock">Wed 16 Apr · 16:12 local</span>
+    <div class="seg" role="tablist" aria-label="Range">
+      <button role="tab" aria-selected="true">Now</button><button role="tab">Window</button><button role="tab">Week</button>
+    </div>
+  </header>
+
+  <!-- THE question -->
+  <section class="question" aria-labelledby="q1">
+    <div class="q-label" id="q1">Will the current plan hold until the next reset?</div>
+    <div class="answer">No — Opus runs out <span class="neg">~40 minutes early</span>. Sonnet covers it.</div>
+    <p class="reasoning">Your <strong>Opus 4.1</strong> quota window (resets <strong>18:00</strong>) is pacing at <strong>48.2K tok/h</strong> —
+      <strong>2.1×</strong> yesterday's rate for this hour. Two options: drop review/docs turns to <strong>Sonnet 4.5</strong> (34% used, plenty of headroom), or throttle Opus turns to ~1 every 12 minutes for the last hour.</p>
+  </section>
+
+  <div class="strip">
+    <div class="card" aria-label="Remaining quota, ten segments">
+      <div class="k">Opus quota — remaining until reset</div>
+      <div class="continuous" role="img" aria-label="2 of 10 segments remaining">
+        <i style="background:var(--c8)"></i><i style="background:var(--c8)"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="note"><b>~52 min</b> of current burn left · <span class="pill">resets 18:00</span></div>
+    </div>
+    <div class="card" aria-label="Sonnet headroom, ten segments">
+      <div class="k">Sonnet headroom</div>
+      <div class="continuous" role="img" aria-label="8 of 10 segments remaining">
+        <i style="background:var(--c2)"></i><i style="background:var(--c2)"></i><i style="background:var(--c2)"></i><i style="background:var(--c2)"></i><i style="background:var(--c2)"></i><i style="background:var(--c2)"></i><i style="background:var(--c2)"></i><i style="background:var(--c2)"></i><i></i><i></i>
+      </div>
+      <div class="note"><b>6.6h</b> of review-type workload fits without touching Opus</div>
+    </div>
+    <div class="card" aria-label="Today's spend">
+      <div class="k">Spend · today</div>
+      <div class="note" style="margin-top:var(--s2)"><span style="font-size:1.75rem;font-weight:700;color:var(--fg);font-family:var(--mono)">$14.87</span></div>
+      <div class="note"><span style="color:var(--success)">▼ 8%</span> vs yesterday · top driver: Opus agentic turns</div>
+    </div>
+  </div>
+
+  <div class="lower">
+    <section class="panel" aria-labelledby="h-trend">
+      <h2 id="h-trend">Burn rate · last 5 windows</h2>
+      <svg viewBox="0 0 560 190" width="100%" role="img" aria-label="Five step lines, one per 5h window, showing today's window pacing higher than previous four">
+        <defs><linearGradient id="fg1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#E46876" stop-opacity=".35"/><stop offset="1" stop-color="#E46876" stop-opacity="0"/>
+        </linearGradient></defs>
+        <g stroke="#54546D" stroke-opacity=".4"><line x1="0" y1="50" x2="560" y2="50"/><line x1="0" y1="100" x2="560" y2="100"/><line x1="0" y1="150" x2="560" y2="150"/></g>
+        <g class="axis-lbl" fill="#A69FB8"><text x="4" y="46">60K</text><text x="4" y="96">40K</text><text x="4" y="146">20K</text></g>
+        <!-- prior windows, muted -->
+        <path d="M20,132 L120,124 L220,118 L320,122 L420,110 L520,114" fill="none" stroke="#938AA9" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>
+        <path d="M20,138 L120,130 L220,126 L320,116 L420,120 L520,106" fill="none" stroke="#7AA89F" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>
+        <path d="M20,126 L120,118 L220,110 L320,108 L420,102 L520,98" fill="none" stroke="#C0A36E" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>
+        <path d="M20,120 L120,116 L220,104 L320,100 L420,92 L520,88" fill="none" stroke="#7FB4CA" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>
+        <!-- today: projected above -->
+        <path d="M20,116 L120,106 L220,88 L320,80 L420,62 L520,44" fill="url(#fg1)"/>
+        <path d="M20,116 L120,106 L220,88 L320,80 L420,62 L520,44 L520,150 L20,150 Z" fill="url(#fg1)" opacity=".5"/>
+        <path d="M20,116 L120,106 L220,88 L320,80 L420,62 L520,44" fill="none" stroke="#E46876" stroke-width="2.5"/>
+        <g class="axis-lbl"><text x="20" y="180">2h</text><text x="150" y="180">2h before</text><text x="300" y="180">start of deferral</text><text x="470" y="180">now</text></g>
+      </svg>
+      <div class="hint">Dashed: four previous 5h windows · solid: current window pacing <span style="color:var(--c8)">▲ above all</span> · <kbd>tab</kbd> cycles models</div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-where" style="padding:var(--s4)">
+      <h2 id="h-where">Where the tokens went</h2>
+      <div class="rows">
+        <div class="r"><span class="nm">Opus 4.1 · agentic refactor</span><div class="track"><i style="width:62%;background:var(--c1)"></i></div><span class="n"><b>9,840</b> K tok</span></div>
+        <div class="r"><span class="nm">Opus 4.1 · review turns</span><div class="track"><i style="width:19%;background:var(--c1)"></i></div><span class="n"><b>3,020</b> K tok</span></div>
+        <div class="r"><span class="nm">Sonnet 4.5 · docs &amp; tests</span><div class="track"><i style="width:14%;background:var(--c2)"></i></div><span class="n"><b>2,210</b> K tok</span></div>
+        <div class="r"><span class="nm">GLM-4.7 · opencode ops</span><div class="track"><i style="width:9%;background:var(--c3)"></i></div><span class="n"><b>1,430</b> K tok</span></div>
+        <div class="r"><span class="nm">haiku · background tasks</span><div class="track"><i style="width:4%;background:var(--c6)"></i></div><span class="n"><b>640</b> K tok</span></div>
+      </div>
+      <div class="hint" style="margin-top:var(--s3)">source: 6 sessions · 3 agents · ingest idle <span class="dot" style="background:var(--success)"></span></div>
+    </section>
+  </div>
+
+  <footer class="status">
+    <span><span class="dot" style="background:var(--success)"></span>local · no telemetry</span>
+    <span>wave · es/en toggle in Settings</span>
+    <span style="margin-left:auto"><kbd style="border:1px solid var(--border);border-radius:2px;padding:0 4px">⌘K</kbd> ask anything about your usage</span>
+  </footer>
+</body>
+</html>
