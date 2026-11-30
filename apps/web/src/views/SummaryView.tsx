@@ -7,6 +7,9 @@ import { SegmentedControl } from "../components/SegmentedControl";
 import { rangeSlug } from "../export/download";
 import { TableExport } from "../export/TableExport";
 import { formatNumber, formatTokensM, formatUsd } from "../i18n/format";
+import { BentoAgentsCard } from "../summary/BentoAgentsCard";
+import { BentoHeatmapCard } from "../summary/BentoHeatmapCard";
+import { BentoModelsCard } from "../summary/BentoModelsCard";
 import { BurnRateCard } from "../summary/BurnRateCard";
 import { QuotaRunwayCard } from "../summary/QuotaRunwayCard";
 import { useLocation } from "../router";
@@ -211,6 +214,12 @@ export function SummaryView() {
             ) : null}
           </Panel>
         </div>
+        <div className="bento__span-4 bento__r2">
+          <BentoModelsCard from={from} to={to} language={language} />
+        </div>
+        <div className="bento__span-4 bento__r2">
+          <BentoAgentsCard from={from} to={to} language={language} />
+        </div>
         <div className="bento__span-3 bento__r2">
           {data && data.turns > 0 ? (
             <Panel
@@ -246,6 +255,9 @@ export function SummaryView() {
               </table>
             </Panel>
           ) : null}
+        </div>
+        <div className="bento__span-12 bento__r2">
+          <BentoHeatmapCard from={from} to={to} language={language} />
         </div>
       </div>
     </>

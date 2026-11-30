@@ -69,6 +69,11 @@
   flex: 1;
 }
 
+/* Wide panels (the day × hour heatmap) need room for 24 rows: five space steps, tokens only. */
+.bento__chart-tall {
+  min-height: calc(var(--space-8) * 5);
+}
+
 .bento__delta {
   margin: var(--space-1) 0 0;
   color: var(--color-success);

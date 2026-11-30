@@ -55,6 +55,9 @@ const router: typeof fetch = async (input, init) => {
     return quotasBody();
   }
   if (url.startsWith("/api/burn-rate?")) return burnBody(url);
+  // Bento analytics cards query the explorer; this suite only cares about the Summary request.
+  if (url === "/api/explorer/query")
+    return respond({ columns: [], rows: [], overlapping: false, truncated: false });
   return fetcher(input, init);
 };
 const quotaWindow = (pct: number | null, endsAt: string) => ({
@@ -142,7 +145,7 @@ async function view() {
   );
   return i18n;
 }
-function respond(body: Summary | Quotas | BurnRate = empty()) {
+function respond(body: unknown = empty()) {
   return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
 }
 
@@ -196,8 +199,20 @@ describe("Summary", () => {
       "bento__span-4 bento__r2",
       "bento__span-4 bento__r2",
       "bento__span-4 bento__r2",
+      "bento__span-4 bento__r2",
+      "bento__span-4 bento__r2",
       "bento__span-3 bento__r2",
+      "bento__span-12 bento__r2",
     ]);
+    // Costs, models, agents and trend keep their cells; the heatmap closes the grid.
+    expect(screen.getByRole("region", { name: en.summary.costs }).closest(".bento")).toBe(grid);
+    expect(screen.getByRole("region", { name: en.bento.models.title }).closest(".bento")).toBe(
+      grid,
+    );
+    expect(screen.getByRole("region", { name: en.bento.agents.title }).closest(".bento")).toBe(
+      grid,
+    );
+    expect(screen.getByRole("region", { name: en.bento.heat.title }).closest(".bento")).toBe(grid);
     expect(screen.getByRole("region", { name: en.summary.activity }).closest(".bento")).toBe(grid);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });

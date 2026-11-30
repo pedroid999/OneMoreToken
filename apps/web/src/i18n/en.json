@@ -89,6 +89,30 @@
       "empty": "Your subscriptions file lists no subscriptions.",
       "invalid": "The subscriptions file is invalid: Burn rate explains how to fix it.",
       "error": "Quota runway unavailable. Check the local API, then retry."
+    },
+    "models": {
+      "title": "Top models · computed cost",
+      "chartLabel": "Models ranked by computed cost; a model with no known cost draws no bar",
+      "unknownModel": "Unknown model",
+      "unpriced_one": "{{formatted}} model has no computed cost yet and draws no bar",
+      "unpriced_other": "{{formatted}} models have no computed cost yet and draw no bars",
+      "empty": "No model usage in this period",
+      "error": "Top models unavailable. Check the local API and the period, then retry."
+    },
+    "agents": {
+      "title": "Sessions per day · by agent",
+      "chartLabel": "Sessions per day for each agent",
+      "unnamed_one": "{{formatted}} session has no recorded agent",
+      "unnamed_other": "{{formatted}} sessions have no recorded agent",
+      "empty": "No sessions to chart in this period",
+      "error": "Sessions per day unavailable. Check the local API and the period, then retry."
+    },
+    "heat": {
+      "title": "Activity · day × hour",
+      "chartLabel": "Tokens by UTC day and hour of day over the last four weeks",
+      "range": "Last 28 UTC days, ending {{date}}",
+      "empty": "No usage in the last 28 days",
+      "error": "Activity heatmap unavailable. Check the local API and the period, then retry."
     }
   },
   "burnRate": {

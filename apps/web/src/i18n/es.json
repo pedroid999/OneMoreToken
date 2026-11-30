@@ -89,6 +89,30 @@
       "empty": "Tu fichero de suscripciones no tiene suscripciones.",
       "invalid": "El fichero de suscripciones no es válido: Burn rate explica cómo corregirlo.",
       "error": "Margen de cuota no disponible. Revisa la API local y vuelve a intentarlo."
+    },
+    "models": {
+      "title": "Modelos principales · coste calculado",
+      "chartLabel": "Modelos ordenados por coste calculado; un modelo sin coste conocido no dibuja barra",
+      "unknownModel": "Modelo desconocido",
+      "unpriced_one": "{{formatted}} modelo aún no tiene coste calculado y no dibuja barra",
+      "unpriced_other": "{{formatted}} modelos aún no tienen coste calculado y no dibujan barra",
+      "empty": "Sin uso de modelos en este periodo",
+      "error": "Modelos principales no disponible. Comprueba la API local y el periodo y reintenta."
+    },
+    "agents": {
+      "title": "Sesiones por día · por agente",
+      "chartLabel": "Sesiones por día de cada agente",
+      "unnamed_one": "{{formatted}} sesión no tiene agente registrado",
+      "unnamed_other": "{{formatted}} sesiones no tienen agente registrado",
+      "empty": "No hay sesiones que mostrar en este periodo",
+      "error": "Sesiones por día no disponible. Comprueba la API local y el periodo y reintenta."
+    },
+    "heat": {
+      "title": "Actividad · día × hora",
+      "chartLabel": "Tokens por día y hora UTC durante las últimas cuatro semanas",
+      "range": "Últimos 28 días UTC, hasta {{date}}",
+      "empty": "Sin uso en los últimos 28 días",
+      "error": "Mapa de actividad no disponible. Comprueba la API local y el periodo y reintenta."
     }
   },
   "burnRate": {
