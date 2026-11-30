@@ -41,8 +41,8 @@ S10. Risk line per change unit: backend touches a new read-only endpoint (no sch
 | T4 | S4, S6 | Frontend: quota runway + windows cards from /api/quotas | `9742e32` |
 | T5 | S4, S6 | Frontend: top models by cost card (explorer query, coverage) | `6601d34` |
 | T6 | S4, S6 | Frontend: sessions/day by agent + day×hour heatmap cards | `6601d34` |
-| T7 | S7, S8 | Frontend: local insight card + i18n es/en keys | feat(web): local insight card |
-| T8 | S9, S10 | Verify: pnpm check green, differential check on shared CSS, work-unit commits sliced | chore: verify bento analytics |
+| T7 | S7, S8 | Frontend: local insight card + i18n es/en keys | `3a33fdf` |
+| T8 | S9, S10 | Verify: pnpm check green, differential check on shared CSS, work-unit commits sliced | `86642bf` |
 
 ## Log
 
@@ -53,3 +53,5 @@ L2 (user): Eligió el artboard 02 "Bento analytics" mediante el canvas de diseñ
 L3 (decision, agent): La serie horaria de burn rate requiere un nuevo agregado backend (T1); se congela su contrato en S6 para que frontend y backend se desarrollen en paralelo con superficies de edición disjuntas (`apps/cli/src` vs `apps/web/src`).
 
 L4 (decision, agent): La "AI note" del artboard se implementa como insight determinista calculado localmente (S7); el proyecto es privacy-first y no tiene backend de LLM, así que el texto nunca sugerirá un servicio externo.
+
+L5 (evidence): T8 verification — full `pnpm check` green: typecheck (5 projects), lint exit 0 (design/ excluded from biome as standalone design deliverables), 1133 tests across 73 files. Feature commits on feat/bento-analytics: 6f7f160, 558fece, 77255f8, 9742e32, 6601d34, 3a33fdf, 86642bf, bdf6772 (design artifacts). Slice tally tracked by commit slices ≥ ~400 lines each; publishing (push/PR) remains the user's decision.
