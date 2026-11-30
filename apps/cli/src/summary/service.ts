@@ -68,10 +68,7 @@ function numeric(value: unknown, integer = true): number {
 }
 
 /** Aggregate-only 15-minute token buckets over `turns`; no session or turn identity leaves the DB. */
-export function readBurnRate(
-  db: Database,
-  period: SummaryPeriod,
-): Promise<BurnRate> {
+export function readBurnRate(db: Database, period: SummaryPeriod): Promise<BurnRate> {
   return withDatabase(db, async () => {
     const fromMs = Date.parse(period.from);
     const toMs = Date.parse(period.to);

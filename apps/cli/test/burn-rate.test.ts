@@ -3,6 +3,7 @@ import {
   createSource,
   type Database,
   hashContent,
+  loadPricing,
   migrate,
   openDatabase,
 } from "@omt/core";
@@ -26,12 +27,15 @@ async function turn(id: string, session: string, ts: string, usage = true) {
     path: `/synthetic/${session}.jsonl`,
     adapterVersion: "test",
     ingestedAt: from,
+    pricing: loadPricing(),
   });
   const sessionId = hashContent(`session:${session}`);
-  await db.run(
-    "INSERT INTO turns VALUES ($1, $2, 0, $3, $4, NULL, NULL, NULL, NULL, false)",
-    [id, sessionId, usage ? "assistant" : "user", ts],
-  );
+  await db.run("INSERT INTO turns VALUES ($1, $2, 0, $3, $4, NULL, NULL, NULL, NULL, false)", [
+    id,
+    sessionId,
+    usage ? "assistant" : "user",
+    ts,
+  ]);
   if (usage)
     await db.run("INSERT INTO usage VALUES ($1, 1000000, 200000, 300000, 400000, NULL, NULL)", [
       id,
@@ -55,9 +59,17 @@ describe("readBurnRate", () => {
       "2026-01-01T12:45:00.000Z",
     ]);
     // 1.9M tokens per usage turn; the user turn adds usage but no tokens.
-    expect(rate.buckets[0]).toEqual({ ts: "2026-01-01T12:00:00.000Z", tokens: 3_800_000, usageTurns: 2 });
+    expect(rate.buckets[0]).toEqual({
+      ts: "2026-01-01T12:00:00.000Z",
+      tokens: 3_800_000,
+      usageTurns: 2,
+    });
     expect(rate.buckets[1]).toEqual({ ts: "2026-01-01T12:15:00.000Z", tokens: 0, usageTurns: 0 });
-    expect(rate.buckets[2]).toEqual({ ts: "2026-01-01T12:30:00.000Z", tokens: 1_900_000, usageTurns: 1 });
+    expect(rate.buckets[2]).toEqual({
+      ts: "2026-01-01T12:30:00.000Z",
+      tokens: 1_900_000,
+      usageTurns: 1,
+    });
     expect(rate.buckets[3]).toEqual({ ts: "2026-01-01T12:45:00.000Z", tokens: 0, usageTurns: 0 });
   });
 

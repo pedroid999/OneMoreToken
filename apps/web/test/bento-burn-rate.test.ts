@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { BurnRate } from "../src/summary/burn-rate";
 import {
   burnRateDelta,
   burnRateRequest,
@@ -6,7 +7,6 @@ import {
   isBurnRate,
   priorPeriod,
 } from "../src/summary/burn-rate";
-import type { BurnRate } from "../src/summary/burn-rate";
 
 const bucket = (ts: string, tokens: number, usageTurns = tokens > 0 ? 1 : 0) => ({
   ts,
@@ -16,22 +16,26 @@ const bucket = (ts: string, tokens: number, usageTurns = tokens > 0 ? 1 : 0) => 
 
 describe("burnRateRequest", () => {
   it("builds an aggregate-only GET with URL-encoded period", () => {
-    expect(burnRateRequest({ from: "2026-01-01T00:00:00.000Z", to: "2026-01-02T00:00:00.000Z" })).toBe(
-      "/api/burn-rate?from=2026-01-01T00%3A00%3A00.000Z&to=2026-01-02T00%3A00%3A00.000Z",
-    );
+    expect(
+      burnRateRequest({ from: "2026-01-01T00:00:00.000Z", to: "2026-01-02T00:00:00.000Z" }),
+    ).toBe("/api/burn-rate?from=2026-01-01T00%3A00%3A00.000Z&to=2026-01-02T00%3A00%3A00.000Z");
   });
 });
 
 describe("priorPeriod", () => {
   it("mirrors the same duration immediately before the period", () => {
-    expect(priorPeriod({ from: "2026-01-02T00:00:00.000Z", to: "2026-01-03T00:00:00.000Z" })).toEqual({
+    expect(
+      priorPeriod({ from: "2026-01-02T00:00:00.000Z", to: "2026-01-03T00:00:00.000Z" }),
+    ).toEqual({
       from: "2026-01-01T00:00:00.000Z",
       to: "2026-01-02T00:00:00.000Z",
     });
   });
   it("is null for invalid or empty periods", () => {
     expect(priorPeriod({ from: "nope", to: "2026-01-01T00:00:00.000Z" })).toBeNull();
-    expect(priorPeriod({ from: "2026-01-01T00:00:00.000Z", to: "2026-01-01T00:00:00.000Z" })).toBeNull();
+    expect(
+      priorPeriod({ from: "2026-01-01T00:00:00.000Z", to: "2026-01-01T00:00:00.000Z" }),
+    ).toBeNull();
   });
 });
 

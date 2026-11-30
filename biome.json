@@ -14,7 +14,8 @@
       "!**/migrations",
       "!apps/cli/data",
       "!.atl",
-      "!**/*.generated.css"
+      "!**/*.generated.css",
+      "!design/**"
     ]
   },
   "formatter": {
