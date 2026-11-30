@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMT — 02 Bento analytics</title>
+<style>
+  :root {
+    --bg:#1F1F28; --surface:#2A2A37; --raised:#363646; --selection:#223249;
+    --border:#54546D; --border-strong:#938AA9; --fg:#DCD7BA; --fg-muted:#A69FB8;
+    --accent:#86A2DA; --success:#98BB6C; --warning:#FF9E3B; --danger:#FF777B; --info:#7FB4CA;
+    --c1:#7E9CD8; --c2:#98BB6C; --c3:#E6C384; --c4:#D27E99; --c5:#FFA066; --c6:#957FB8; --c7:#7AA89F; --c8:#E46876; --c9:#7FB4CA; --c10:#C0A36E;
+    --u:4px; --s1:calc(var(--u)*1); --s2:calc(var(--u)*2); --s3:calc(var(--u)*3); --s4:calc(var(--u)*4);
+    --s5:calc(var(--u)*6); --s6:calc(var(--u)*8); --s7:calc(var(--u)*12);
+    --r-sm:2px; --r-md:4px; --bw:1px;
+    --mono:"FiraCode Nerd Font","Fira Code","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --df:100ms; --db:160ms; --ease:cubic-bezier(0.2,0,0,1);
+  }
+  *{box-sizing:border-box;margin:0}
+  html{color-scheme:dark}
+  body{width:1440px;min-height:960px;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:.875rem;line-height:1.5;padding:var(--s6)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:var(--s1);border-radius:var(--r-sm)}
+  .top{display:flex;align-items:baseline;gap:var(--s4);margin-bottom:var(--s5)}
+  h1{font-family:var(--sans);font-size:1.75rem;font-weight:700;line-height:1.2}
+  .sub{color:var(--fg-muted);font-size:.8125rem}
+  .top .seg{margin-left:auto}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;height:1.875rem}
+  .seg button{background:transparent;border:none;color:var(--fg-muted);padding:0 var(--s3);font:.8125rem var(--mono);cursor:pointer;transition:background var(--df) var(--ease)}
+  .seg button:hover{background:var(--raised)}
+  .seg .on{background:var(--selection);color:var(--fg)}
+  .bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(96px,auto);gap:var(--s3)}
+  .card{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:var(--s4);min-width:0;transition:border-color var(--db) var(--ease),background var(--db) var(--ease)}
+  .card:hover{border-color:var(--border-strong);background:var(--raised);cursor:pointer}
+  .card h3{font-family:var(--sans);font-size:1rem;font-weight:500}
+  .card .sub2{font-size:.75rem;color:var(--fg-muted);margin-top:2px}
+  .big,.huge{font-variant-numeric:tabular-nums;line-height:1.2}
+  .huge{font-size:2.5rem;font-weight:700;margin-top:var(--s2)}
+  .big{font-size:1.75rem;font-weight:700;margin-top:var(--s2)}
+  .up{color:var(--danger)} .down{color:var(--success)}
+  .span3{grid-column:span 3}.span4{grid-column:span 4}.span5{grid-column:span 5}
+  .span6{grid-column:span 6}.span8{grid-column:span 8}.span9{grid-column:span 9}.span12{grid-column:span 12}
+  .r1{grid-row:span 1}.r2{grid-row:span 2}.r3{grid-row:span 3}
+  .axis-lbl{font-size:10px;fill:var(--fg-muted);font-family:var(--mono)}
+  .legendline{display:flex;gap:var(--s3);font-size:.75rem;color:var(--fg-muted);margin-top:var(--s3);flex-wrap:wrap}
+  .chip{display:inline-flex;gap:var(--s1);align-items:center}
+  .dot{width:8px;height:8px;border-radius:var(--r-sm)}
+  .chiprow{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
+  .chiprow .row{display:flex;align-items:center;gap:var(--s2);font-size:.8125rem}
+  .chiprow .track{flex:1;height:10px;background:var(--bg);border-radius:var(--r-sm);overflow:hidden}
+  .chiprow .track>i{display:block;height:100%;transition:width var(--db) var(--ease)}
+  .chiprow .num{font-variant-numeric:tabular-nums;color:var(--fg-muted);min-width:4.5rem;text-align:right}
+  .heat{display:grid;grid-template-columns:repeat(28,1fr);gap:3px;margin-top:var(--s3)}
+  .heat i{aspect-ratio:1;border-radius:2px;background:var(--raised);display:block}
+  .ai{border:1px solid var(--border);border-left:3px solid var(--accent);background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--surface) 85%,var(--selection)));border-radius:var(--r-md);padding:var(--s4)}
+  .ai .tag{font-size:.75rem;color:var(--accent);letter-spacing:.06em}
+  .ai p{margin-top:var(--s2);font-size:.9375rem;color:var(--fg);max-width:60rem}
+  .ai .q{margin-top:var(--s2);display:flex;gap:var(--s2);flex-wrap:wrap}
+  .ai .q a{font-size:.75rem;color:var(--info);text-decoration:none;border:1px solid var(--border);border-radius:var(--r-sm);padding:2px var(--s2)}
+  .ai .q a:hover{border-color:var(--accent);color:var(--fg)}
+  .gaugewrap{display:flex;gap:var(--s4);align-items:center;margin-top:var(--s3)}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div><h1>Usage intelligence</h1><div class="sub">One More Token · local analysis of your AI coding agents · Wed 16 Apr 16:12</div></div>
+    <div class="seg" role="tablist" aria-label="Range">
+      <button role="tab">Day</button><button role="tab" aria-selected="true">Window</button><button role="tab">Week</button><button role="tab">Month</button>
+    </div>
+  </div>
+
+  <div class="bento">
+    <!-- hero card: burn rate -->
+    <section class="card span5 r2" aria-labelledby="h-burn">
+      <div class="sub2" id="h-burn">BURN RATE · CURRENT WINDOW</div>
+      <div class="huge">48.2K <span style="font-size:1.25rem;font-weight:400;color:var(--fg-muted)">tok/h</span></div>
+      <div class="sub2"><span class="up">▲ 21%</span> vs previous window · peak 61K at 13:15</div>
+      <svg viewBox="0 0 560 210" width="100%" role="img" aria-label="Burn rate over the last five hours with peak marked">
+        <defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#86A2DA" stop-opacity=".4"/><stop offset="1" stop-color="#86A2DA" stop-opacity="0"/>
+        </linearGradient></defs>
+        <g stroke="#54546D" stroke-opacity=".4"><line x1="0" y1="55" x2="560" y2="55"/><line x1="0" y1="110" x2="560" y2="110"/><line x1="0" y1="165" x2="560" y2="165"/></g>
+        <path d="M10,172 L60,164 L110,170 L160,150 L210,156 L260,128 L310,142 L360,108 L410,120 L460,84 L510,72 L560,58 L560,200 L10,200 Z" fill="url(#bg1)"/>
+        <path d="M10,172 L60,164 L110,170 L160,150 L210,156 L260,128 L310,142 L360,108 L410,120 L460,84 L510,72 L560,58" fill="none" stroke="#86A2DA" stroke-width="2.5" stroke-linejoin="round"/>
+        <g class="axis-lbl"><text x="10" y="205">11:00</text><text x="160" y="205">12:00</text><text x="310" y="205">13:00</text><text x="460" y="205">14:00</text><text x="530" y="205">15:00</text></g>
+        <circle cx="460" cy="84" r="4" fill="#E46876" stroke="#1F1F28" stroke-width="2"/>
+        <text x="440" y="70" fill="#DCD7BA" font-size="11">peak 61K</text>
+      </svg>
+    </section>
+
+    <!-- runway gauge -->
+    <section class="card span3 r2" aria-labelledby="h-run">
+      <div class="sub2" id="h-run">WINDOW RUNWAY</div>
+      <div class="huge" style="color:var(--c3)">1:52<small style="font-size:1rem;color:var(--fg-muted)">h left</small></div>
+      <div class="sub2">5h window · 66% consumed</div>
+      <svg viewBox="0 0 220 130" width="100%" role="img" aria-label="Runway gauge at 66 percent, yellow zone">
+        <circle cx="110" cy="118" r="94" fill="none" stroke="#363646" stroke-width="14" stroke-dasharray="295 590" transform="rotate(180 110 118)"/>
+        <circle cx="110" cy="118" r="94" fill="none" stroke="#E6C384" stroke-width="14" stroke-dasharray="195 590" transform="rotate(180 110 118)" stroke-linecap="round"/>
+        <text x="110" y="96" text-anchor="middle" fill="#DCD7BA" font-size="22" font-weight="700" font-family="var(--mono)">66%</text>
+        <text x="110" y="112" text-anchor="middle" fill="#A69FB8" font-size="10">consumed</text>
+      </svg>
+    </section>
+
+    <!-- spend -->
+    <section class="card span2" aria-labelledby="h-spend">
+      <div class="sub2" id="h-spend">SPEND · TODAY</div>
+      <div class="big">$14.87</div>
+      <div class="sub2"><span class="down">▼ 8%</span> vs yesterday</div>
+    </section>
+    <section class="card span2" aria-labelledby="h-tok">
+      <div class="sub2" id="h-tok">TOKENS · WEEK</div>
+      <div class="big">31.4M</div>
+      <div class="sub2"><span class="up">▲ 12%</span> vs last week</div>
+    </section>
+
+    <!-- heatmap -->
+    <section class="card span12" aria-labelledby="h-heat">
+      <div class="sub2" id="h-heat">ACTIVITY HEATMAP · LAST 4 WEEKS BY HOUR — when you burn tokens</div>
+      <div class="heat" role="img" aria-label="Heatmap of activity intensity over 28 days">
+        <i style="background:var(--surface)"></i><i style="background:rgba(126,156,216,.25)"></i><i style="background:rgba(126,156,216,.5)"></i><i style="background:rgba(126,156,216,.8)"></i><i style="background:var(--surface)"></i>
+        <i style="background:rgba(126,156,216,.5)"></i><i style="background:rgba(126,156,216,.8)"></i><i style="background:#7E9CD8"></i><i style="background:rgba(126,156,216,.8)"></i><i style="background:rgba(126,156,216,.25)"></i>
+        <i style="background:var(--surface)"></i><i style="background:rgba(126,156,216,.5)"></i><i style="background:#7E9CD8"></i><i style="background:rgba(126,156,216,.8)"></i><i style="background:#98BB6C"></i>
+        <i style="background:rgba(126,156,216,.5)"></i><i style="background:var(--surface)"></i><i style="background:rgba(126,156,216,.25)"></i><i style="background:rgba(126,156,216,.8)"></i><i style="background:rgba(126,156,216,.5)"></i>
+        <i style="background:rgba(126,156,216,.8)"></i><i style="background:#7E9CD8"></i><i style="background:#98BB6C"></i><i style="background:rgba(126,156,216,.8)"></i><i style="background:rgba(126,156,216,.25)"></i>
+        <i style="background:rgba(126,156,216,.25)"></i><i style="background:rgba(126,156,216,.8)"></i><i style="background:var(--surface)"></i>
+      </div>
+      <div class="legendline"><span>less</span>
+        <span class="dot" style="background:var(--surface)"></span><span class="dot" style="background:rgba(126,156,216,.25)"></span><span class="dot" style="background:rgba(126,156,216,.5)"></span><span class="dot" style="background:rgba(126,156,216,.8)"></span><span class="dot" style="background:#7E9CD8"></span>
+        <span>more · deepest week: this one</span>
+      </div>
+    </section>
+
+    <!-- models -->
+    <section class="card span4 r2" aria-labelledby="h-models">
+      <div class="sub2" id="h-models">TOP MODELS · RANKED BY COST</div>
+      <div class="chiprow">
+        <div class="row"><span class="dot" style="background:var(--c1)"></span><span>Claude Opus 4.1</span><div class="track"><i style="width:100%;background:var(--c1)"></i></div><span class="num">$218.40</span></div>
+        <div class="row"><span class="dot" style="background:var(--c2)"></span><span>Sonnet 4.5</span><div class="track"><i style="width:38%;background:var(--c2)"></i></div><span class="num">$83.10</span></div>
+        <div class="row"><span class="dot" style="background:var(--c3)"></span><span>GLM-4.7</span><div class="track"><i style="width:14%;background:var(--c3)"></i></div><span class="num">$30.65</span></div>
+        <div class="row"><span class="dot" style="background:var(--c4)"></span><span>gpt-5.2</span><div class="track"><i style="width:9%;background:var(--c4)"></i></div><span class="num">$19.88</span></div>
+        <div class="row"><span class="dot" style="background:var(--c6)"></span><span>haiku bg tasks</span><div class="track"><i style="width:4%;background:var(--c6)"></i></div><span class="num">$8.44</span></div>
+      </div>
+      <div class="sub2" style="margin-top:var(--s4)">computed cost · subscription amortization in Settings</div>
+    </section>
+
+    <!-- agents trend -->
+    <section class="card span5 r2" aria-labelledby="h-agents">
+      <div class="sub2" id="h-agents">SESSIONS PER DAY · BY AGENT</div>
+      <svg viewBox="0 0 480 180" width="100%" role="img" aria-label="Grouped bars: sessions per day for three agents, fourteen days">
+        <g stroke="#54546D" stroke-opacity=".4"><line x1="0" y1="45" x2="480" y2="45"/><line x1="0" y1="95" x2="480" y2="95"/><line x1="0" y1="145" x2="480" y2="145"/></g>
+        <!-- days: pairs of thin bars -->
+        <g>
+          <!-- 14 day groups, 3 bars each; heights arbitrary realistic -->
+          <g transform="translate(24,0)"><rect x="0" y="70" width="7" height="110" fill="#7E9CD8"/><rect x="9" y="92" width="7" height="88" fill="#D27E99"/><rect x="18" y="122" width="7" height="58" fill="#E6C384"/></g>
+          <g transform="translate(58,0)"><rect x="0" y="58" width="7" height="122" fill="#7E9CD8"/><rect x="9" y="80" width="7" height="100" fill="#D27E99"/><rect x="18" y="110" width="7" height="70" fill="#E6C384"/></g>
+          <g transform="translate(92,0)"><rect x="0" y="82" width="7" height="98" fill="#7E9CD8"/><rect x="9" y="104" width="7" height="76" fill="#D27E99"/><rect x="18" y="130" width="7" height="50" fill="#E6C384"/></g>
+          <g transform="translate(126,0)"><rect x="0" y="46" width="7" height="134" fill="#7E9CD8"/><rect x="9" y="66" width="7" height="114" fill="#D27E99"/><rect x="18" y="100" width="7" height="80" fill="#E6C384"/></g>
+          <g transform="translate(160,0)"><rect x="0" y="64" width="7" height="116" fill="#7E9CD8"/><rect x="9" y="88" width="7" height="92" fill="#D27E99"/><rect x="18" y="118" width="7" height="62" fill="#E6C384"/></g>
+          <g transform="translate(194,0)"><rect x="0" y="38" width="7" height="142" fill="#7E9CD8"/><rect x="9" y="60" width="7" height="120" fill="#D27E99"/><rect x="18" y="96" width="7" height="84" fill="#E6C384"/></g>
+          <g transform="translate(228,0)"><rect x="0" y="74" width="7" height="106" fill="#7E9CD8"/><rect x="9" y="98" width="7" height="82" fill="#D27E99"/><rect x="18" y="126" width="7" height="54" fill="#E6C384"/></g>
+          <g transform="translate(262,0)"><rect x="0" y="52" width="7" height="128" fill="#7E9CD8"/><rect x="9" y="76" width="7" height="104" fill="#D27E99"/><rect x="18" y="104" width="7" height="76" fill="#E6C384"/></g>
+          <g transform="translate(296,0)"><rect x="0" y="88" width="7" height="92" fill="#7E9CD8"/><rect x="9" y="112" width="7" height="68" fill="#D27E99"/><rect x="18" y="134" width="7" height="46" fill="#E6C384"/></g>
+          <g transform="translate(330,0)"><rect x="0" y="42" width="7" height="138" fill="#7E9CD8"/><rect x="9" y="64" width="7" height="116" fill="#D27E99"/><rect x="18" y="102" width="7" height="78" fill="#E6C384"/></g>
+          <g transform="translate(364,0)"><rect x="0" y="60" width="7" height="120" fill="#7E9CD8"/><rect x="9" y="84" width="7" height="96" fill="#D27E99"/><rect x="18" y="114" width="7" height="66" fill="#E6C384"/></g>
+          <g transform="translate(398,0)"><rect x="0" y="34" width="7" height="146" fill="#7E9CD8"/><rect x="9" y="54" width="7" height="126" fill="#D27E99"/><rect x="18" y="92" width="7" height="88" fill="#E6C384"/></g>
+          <g transform="translate(432,0)"><rect x="0" y="48" width="7" height="132" fill="#7E9CD8"/><rect x="9" y="70" width="7" height="110" fill="#D27E99"/><rect x="18" y="106" width="7" height="74" fill="#E6C384"/></g>
+        </g>
+        <g class="axis-lbl"><text x="24" y="175">2</text><text x="110" y="175">5</text><text x="196" y="175">8</text><text x="282" y="175">11</text><text x="368" y="175">14</text></g>
+      </svg>
+      <div class="legendline">
+        <span class="chip"><span class="dot" style="background:var(--c1)"></span> claude-code</span>
+        <span class="chip"><span class="dot" style="background:var(--c4)"></span> pi (gentle-shell)</span>
+        <span class="chip"><span class="dot" style="background:var(--c3)"></span> opencode</span>
+      </div>
+    </section>
+
+    <!-- windows list -->
+    <section class="card span3 r2" aria-labelledby="h-win">
+      <div class="sub2" id="h-win">QUOTA WINDOWS</div>
+      <div class="chiprow">
+        <div class="row"><span style="color:var(--c8)">●</span><span>Opus 4.1</span><div class="track"><i style="width:81%;background:var(--c8)"></i></div><span class="num" style="color:var(--warning)">81%</span></div>
+        <div class="row"><span style="color:var(--c3)">●</span><span>GLM-4.7</span><div class="track"><i style="width:56%;background:var(--c3)"></i></div><span class="num">56%</span></div>
+        <div class="row"><span style="color:var(--c2)">●</span><span>Sonnet 4.5</span><div class="track"><i style="width:34%;background:var(--c2)"></i></div><span class="num">34%</span></div>
+        <div class="row"><span style="color:var(--c9)">●</span><span>gpt-5.2</span><div class="track"><i style="width:12%;background:var(--c9)"></i></div><span class="num">12%</span></div>
+      </div>
+      <div class="sub2" style="margin-top:var(--s4)">counters pair color with persistent labels</div>
+    </section>
+
+    <!-- AI summary -->
+    <section class="ai span12" role="note" aria-labelledby="h-ai">
+      <div class="tag" id="h-ai">WINDOW INTELLIGENCE · updated by omt, computed locally</div>
+      <p><strong>Opus burn is 2.1× yesterday's pace</strong> and its window resets at 18:00 — you are 40 minutes short. Cheapest recovery: run code review and docs turns on <strong>Sonnet 4.5</strong> (34% used), which frees ~$6 of plan quota. Sessions mix is healthy: pi usage tripled since adopting gentle-shell for parallel turns.</p>
+      <div class="q">
+        <a href="#">Show Opus turns driving the spike</a>
+        <a href="#">Simulate Sonnet shift</a>
+        <a href="#">Compare with last Wednesday</a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
