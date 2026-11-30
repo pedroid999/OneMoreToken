@@ -7,8 +7,8 @@ import { SegmentedControl } from "../components/SegmentedControl";
 import { rangeSlug } from "../export/download";
 import { TableExport } from "../export/TableExport";
 import { formatNumber, formatTokensM, formatUsd } from "../i18n/format";
-import { QuotaStatus } from "../quotas/QuotaStatus";
 import { BurnRateCard } from "../summary/BurnRateCard";
+import { QuotaRunwayCard } from "../summary/QuotaRunwayCard";
 import { useLocation } from "../router";
 import "../styles/bento.css";
 import "../styles/quotas.css";
@@ -94,7 +94,6 @@ export function SummaryView() {
           </p>
         ) : null}
       </div>
-      <QuotaStatus from={from} to={to} language={language} />
       {issues > 0 && data ? (
         <p className="summary__warning">
           {t("summary.issues", {
@@ -147,6 +146,9 @@ export function SummaryView() {
         </div>
         <div className="bento__span-4 bento__r2">
           <BurnRateCard from={from} to={to} language={language} />
+        </div>
+        <div className="bento__span-4 bento__r2">
+          <QuotaRunwayCard from={from} to={to} language={language} />
         </div>
         <div className="bento__span-4 bento__r2">
           <Panel title={t("summary.costs")}>

@@ -62,15 +62,6 @@
       "title": "No sessions in this period",
       "body": "Ingest your local agent sessions for the first time, or select another period to see existing activity.",
       "command": "pnpm omt ingest"
-    },
-    "quota": {
-      "title": "Quota status",
-      "open": "Open Burn rate",
-      "noWindow": "No open window",
-      "missing": "No subscriptions configured yet: Burn rate explains how to set them up.",
-      "empty": "Your subscriptions file lists no subscriptions.",
-      "invalid": "The subscriptions file is invalid: Burn rate explains how to fix it.",
-      "error": "Quota status unavailable. Check the local API, then retry."
     }
   },
   "bento": {
@@ -89,6 +80,15 @@
       "slower_other": "{{formatted}} slower burn",
       "vsPrior": "than the previous period",
       "noPrior": "No comparable previous period; the dashed baseline needs usage in that range"
+    },
+    "quota": {
+      "title": "Quota runway",
+      "open": "Open Burn rate",
+      "unknown": "Unknown: no calibrated limit yet",
+      "missing": "No subscriptions configured yet: Burn rate explains how to set them up.",
+      "empty": "Your subscriptions file lists no subscriptions.",
+      "invalid": "The subscriptions file is invalid: Burn rate explains how to fix it.",
+      "error": "Quota runway unavailable. Check the local API, then retry."
     }
   },
   "burnRate": {

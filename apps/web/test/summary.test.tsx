@@ -2,16 +2,15 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Summary } from "../../cli/src/summary/contract";
-import type { BurnRate } from "../../cli/src/summary/contract";
+import type { BurnRate, Summary } from "../../cli/src/summary/contract";
 import en from "../src/i18n/en.json";
 import es from "../src/i18n/es.json";
 import { createI18n } from "../src/i18n/i18n";
+import { PreferencesProvider } from "../src/prefs/usePreferences";
 import type { Quotas } from "../src/quotas/contract";
 import { quotaTimeFormat } from "../src/quotas/state";
 import { SummaryView } from "../src/views/SummaryView";
 import { type DownloadSeam, fakeColorScheme, installDownloadSeam, memoryStorage } from "./helpers";
-import { PreferencesProvider } from "../src/prefs/usePreferences";
 
 const from = "2026-01-01T00:00:00.000Z";
 const to = "2026-01-08T00:00:00.000Z";
@@ -196,6 +195,7 @@ describe("Summary", () => {
       "bento__span-5 bento__r2",
       "bento__span-4 bento__r2",
       "bento__span-4 bento__r2",
+      "bento__span-4 bento__r2",
       "bento__span-3 bento__r2",
     ]);
     expect(screen.getByRole("region", { name: en.summary.activity }).closest(".bento")).toBe(grid);
@@ -221,7 +221,7 @@ describe("Summary", () => {
       await i18n.changeLanguage("es");
     });
     expect(screen.getAllByText("1,5 M").length).toBeGreaterThan(0);
-    expect(screen.getByText(es.summary.quota.title)).toBeTruthy();
+    expect(screen.getByText(es.bento.quota.title)).toBeTruthy();
     expect(window.location.search).toBe(search);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
@@ -337,8 +337,8 @@ describe("Summary", () => {
   });
 });
 
-describe('Summary quota status (S9: "estado de cuotas")', () => {
-  const quotaRegion = () => screen.findByRole("region", { name: en.summary.quota.title });
+describe('Summary quota runway (S9: "estado de cuotas")', () => {
+  const quotaRegion = () => screen.findByRole("region", { name: en.bento.quota.title });
 
   it("requests the period's quotas once and shows each current window as estimated", async () => {
     fetcher.mockImplementation(async () => respond(success()));
@@ -357,8 +357,8 @@ describe('Summary quota status (S9: "estado de cuotas")', () => {
       ),
     ).toBeTruthy();
     expect(within(region).getByText(en.burnRate.pace.notBeforeReset)).toBeTruthy();
-    expect(within(region).getByText(en.summary.quota.noWindow)).toBeTruthy();
-    const link = within(region).getByRole("link", { name: en.summary.quota.open });
+    expect(within(region).getByText(en.burnRate.windows.noCurrent)).toBeTruthy();
+    const link = within(region).getByRole("link", { name: en.bento.quota.open });
     expect(link.getAttribute("href")).toContain("/burn-rate");
     await act(async () => {
       await i18n.changeLanguage("es");
@@ -372,8 +372,8 @@ describe('Summary quota status (S9: "estado de cuotas")', () => {
     quotasBody = () => respond(quotas({ config: { status: "missing" }, subscriptions: [] }));
     await view();
     const region = await quotaRegion();
-    expect(await within(region).findByText(en.summary.quota.missing)).toBeTruthy();
-    expect(within(region).getByRole("link", { name: en.summary.quota.open })).toBeTruthy();
+    expect(await within(region).findByText(en.bento.quota.missing)).toBeTruthy();
+    expect(within(region).getByRole("link", { name: en.bento.quota.open })).toBeTruthy();
   });
 
   it("flags an invalid config and a failed request without hiding the summary", async () => {
@@ -381,14 +381,12 @@ describe('Summary quota status (S9: "estado de cuotas")', () => {
     quotasBody = () => respond(quotas({ config: { status: "invalid" }, subscriptions: [] }));
     await view();
     const region = await quotaRegion();
-    expect(await within(region).findByText(en.summary.quota.invalid)).toBeTruthy();
+    expect(await within(region).findByText(en.bento.quota.invalid)).toBeTruthy();
     cleanup();
     quotasBody = () => new Response("PRIVATE", { status: 500 });
     await view();
     const failed = await quotaRegion();
-    expect((await within(failed).findByRole("alert")).textContent).toContain(
-      en.summary.quota.error,
-    );
+    expect((await within(failed).findByRole("alert")).textContent).toContain(en.bento.quota.error);
     expect(document.body.textContent).not.toContain("PRIVATE");
     expect(await screen.findByText("2 sessions")).toBeTruthy();
   });

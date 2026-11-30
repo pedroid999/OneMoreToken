@@ -35,9 +35,9 @@ S10. Risk line per change unit: backend touches a new read-only endpoint (no sch
 
 | ID | Specs | Route | Commit |
 | --- | --- | --- | --- |
-| T1 | S3, S5, S6 | Backend: `GET /api/burn-rate` aggregate (service, contract, route, tests) | feat(cli): hourly burn-rate aggregate |
-| T2 | S3, S5, S6 | Frontend: bento grid CSS layer (tokens only) + SummaryView shell (toolbar, spend/tokens cards) | feat(web): bento grid layer and summary shell |
-| T3 | S4, S6 | Frontend: burn-rate hero card with Vega-Lite series + prior-period delta | feat(web): burn-rate hero card |
+| T1 | S3, S5, S6 | Backend: `GET /api/burn-rate` aggregate (service, contract, route, tests) | `6f7f160` |
+| T2 | S3, S5, S6 | Frontend: bento grid CSS layer (tokens only) + SummaryView shell (toolbar, spend/tokens cards) | `558fece` |
+| T3 | S4, S6 | Frontend: burn-rate hero card with Vega-Lite series + prior-period delta | `77255f8` |
 | T4 | S4, S6 | Frontend: quota runway + windows cards from /api/quotas | feat(web): quota cards |
 | T5 | S4, S6 | Frontend: top models by cost card (explorer query, coverage) | feat(web): top models card |
 | T6 | S4, S6 | Frontend: sessions/day by agent + day×hour heatmap cards | feat(web): agent and heatmap cards |

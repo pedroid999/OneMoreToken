@@ -62,15 +62,6 @@
       "title": "No hay sesiones en este periodo",
       "body": "Ingiere las sesiones locales de tus agentes por primera vez o elige otro periodo para ver la actividad existente.",
       "command": "pnpm omt ingest"
-    },
-    "quota": {
-      "title": "Estado de cuotas",
-      "open": "Abrir Burn rate",
-      "noWindow": "Ninguna ventana abierta",
-      "missing": "Todavía no hay suscripciones configuradas: Burn rate explica cómo hacerlo.",
-      "empty": "Tu fichero de suscripciones no tiene suscripciones.",
-      "invalid": "El fichero de suscripciones no es válido: Burn rate explica cómo corregirlo.",
-      "error": "Estado de cuotas no disponible. Revisa la API local y vuelve a intentarlo."
     }
   },
   "bento": {
@@ -89,6 +80,15 @@
       "slower_other": "consumo un {{formatted}} más lento",
       "vsPrior": "que en el periodo anterior",
       "noPrior": "No hay periodo anterior comparable: la línea punteada necesita uso en ese rango"
+    },
+    "quota": {
+      "title": "Margen de cuota",
+      "open": "Abrir Burn rate",
+      "unknown": "Desconocido: aún no hay un límite calibrado",
+      "missing": "Todavía no hay suscripciones configuradas: Burn rate explica cómo hacerlo.",
+      "empty": "Tu fichero de suscripciones no tiene suscripciones.",
+      "invalid": "El fichero de suscripciones no es válido: Burn rate explica cómo corregirlo.",
+      "error": "Margen de cuota no disponible. Revisa la API local y vuelve a intentarlo."
     }
   },
   "burnRate": {
