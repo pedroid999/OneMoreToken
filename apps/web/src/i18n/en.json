@@ -113,6 +113,15 @@
       "range": "Last 28 UTC days, ending {{date}}",
       "empty": "No usage in the last 28 days",
       "error": "Activity heatmap unavailable. Check the local API and the period, then retry."
+    },
+    "insight": {
+      "title": "Period insight (computed locally)",
+      "paceFaster_one": "Burn pace is {{formatted}} above the previous period — plan headroom accordingly.",
+      "paceFaster_other": "Burn pace is {{formatted}} above the previous period — plan headroom accordingly.",
+      "paceSlower_one": "Burn pace is {{formatted}} below the previous period.",
+      "paceSlower_other": "Burn pace is {{formatted}} below the previous period.",
+      "limitProjection": "At the current pace a quota limit would be reached around {{formatted}}.",
+      "quiet": "Usage is steady; no threshold is close at the current pace."
     }
   },
   "burnRate": {

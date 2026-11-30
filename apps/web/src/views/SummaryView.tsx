@@ -7,12 +7,18 @@ import { SegmentedControl } from "../components/SegmentedControl";
 import { rangeSlug } from "../export/download";
 import { TableExport } from "../export/TableExport";
 import { formatNumber, formatTokensM, formatUsd } from "../i18n/format";
+import { isQuotas } from "../quotas/contract";
+import { quotasRequest } from "../quotas/state";
+import { useJson } from "../quotas/useJson";
+import { useLocation } from "../router";
 import { BentoAgentsCard } from "../summary/BentoAgentsCard";
 import { BentoHeatmapCard } from "../summary/BentoHeatmapCard";
 import { BentoModelsCard } from "../summary/BentoModelsCard";
 import { BurnRateCard } from "../summary/BurnRateCard";
+import { burnRateDelta } from "../summary/burn-rate";
+import { InsightCard } from "../summary/InsightCard";
 import { QuotaRunwayCard } from "../summary/QuotaRunwayCard";
-import { useLocation } from "../router";
+import { useBurnRatePair } from "../summary/use-burn-rate";
 import "../styles/bento.css";
 import "../styles/quotas.css";
 import "../styles/summary.css";
@@ -69,6 +75,17 @@ export function SummaryView() {
     timeZone: "UTC",
   });
   const dayFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  // The insight strip names a projected instant and an hour matters there, unlike the day format.
+  const instantFormat = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  });
+  // One burn-rate pair and one delta feed both the hero card and the insight strip (T7, S7).
+  const burn = useBurnRatePair(from, to);
+  const delta = burnRateDelta(burn.current, burn.prior);
+  // The runway card reads this single GET /api/quotas answer; the strip reads it too.
+  const quotas = useJson(quotasRequest({ from, to }), isQuotas);
   const period = data?.period;
   const issues = data ? data.issues.warning + data.issues.error + data.issues.critical : 0;
 
@@ -148,10 +165,10 @@ export function SummaryView() {
           </Panel>
         </div>
         <div className="bento__span-4 bento__r2">
-          <BurnRateCard from={from} to={to} language={language} />
+          <BurnRateCard rate={burn} delta={delta} language={language} />
         </div>
         <div className="bento__span-4 bento__r2">
-          <QuotaRunwayCard from={from} to={to} language={language} />
+          <QuotaRunwayCard quotas={quotas} language={language} />
         </div>
         <div className="bento__span-4 bento__r2">
           <Panel title={t("summary.costs")}>
@@ -260,6 +277,12 @@ export function SummaryView() {
           <BentoHeatmapCard from={from} to={to} language={language} />
         </div>
       </div>
+      <InsightCard
+        current={burn.current}
+        delta={delta}
+        quotas={quotas.data}
+        formatDateTime={(date) => instantFormat.format(date)}
+      />
     </>
   );
 }

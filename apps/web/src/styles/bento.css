@@ -87,3 +87,25 @@
 .bento__delta .summary__muted {
   font-weight: var(--font-weight-regular);
 }
+
+.bento__insight {
+  border: var(--border-thin) solid var(--color-border);
+  border-inline-start-width: var(--border-focus);
+  border-inline-start-color: var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+}
+
+.bento__insight-tag {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--space-1);
+  text-transform: uppercase;
+}
+
+.bento__insight-item {
+  margin: var(--space-2) 0 0;
+  color: var(--color-fg);
+}

@@ -113,6 +113,15 @@
       "range": "Últimos 28 días UTC, hasta {{date}}",
       "empty": "Sin uso en los últimos 28 días",
       "error": "Mapa de actividad no disponible. Comprueba la API local y el periodo y reintenta."
+    },
+    "insight": {
+      "title": "Visión del periodo (calculada localmente)",
+      "paceFaster_one": "El ritmo de consumo está un {{formatted}} por encima del periodo anterior: reserva margen.",
+      "paceFaster_other": "El ritmo de consumo está un {{formatted}} por encima del periodo anterior: reserva margen.",
+      "paceSlower_one": "El ritmo de consumo está un {{formatted}} por debajo del periodo anterior.",
+      "paceSlower_other": "El ritmo de consumo está un {{formatted}} por debajo del periodo anterior.",
+      "limitProjection": "Al ritmo actual, un límite de cuota se alcanzaría hacia las {{formatted}}.",
+      "quiet": "El consumo es estable: ningún umbral está cerca al ritmo actual."
     }
   },
   "burnRate": {
